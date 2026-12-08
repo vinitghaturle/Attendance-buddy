@@ -1,6 +1,4 @@
 export const GHRCE_BASE_URL = "https://ghrce.cybervidya.net";
-export const LIVE_URL = GHRCE_BASE_URL;
-export const BASE_URL = GHRCE_BASE_URL;
 
 export function getBaseUrl(): string {
 	return GHRCE_BASE_URL;

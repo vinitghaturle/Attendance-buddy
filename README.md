@@ -1,97 +1,73 @@
-# Attendance Viewer - CyberVidya - KIET
+# Attendance Buddy for GHRCE
 
-This project is a web-based attendance viewer designed for KIET (Krishna Institute of Engineering and Technology). It provides an efficient platform for students to efficiently manage their attendance.
+> **Unofficial Open-Source Student Tool** — Not affiliated with or endorsed by G. H. Raisoni College of Engineering (GHRCE) or CyberVidya.
+
+A purely client-side attendance viewer, 75% safe-bunk / recovery calculator, and timetable planner for GHRCE students using CyberVidya, available as both a **Manifest V3 Chrome/Edge Extension** (full-tab interface) and an **Android Capacitor App**.
+
+---
+
+## Privacy & Security Architecture
+
+- **Zero Password Handling:** Never asks for or stores your roll number, username, or password. You log in and solve the CAPTCHA natively on `https://ghrce.cybervidya.net`.
+- **Zero Central Backend:** No intermediate servers, telemetry, or remote databases. All requests run directly from your browser or device to `https://ghrce.cybervidya.net`.
+- **No Background Polling:** Attendance is fetched strictly on explicit user action (opening the dashboard or clicking **Refresh**) and cached locally.
+- **Strict Host Isolation:** Extension `host_permissions` and `content_scripts.matches` are restricted strictly to `https://*.cybervidya.net/*`.
+
+---
 
 ## Features
 
-- **Student Dashboard**: Students can view their attendance records.
-- **Today's Checkup**: See which of today's classes were marked present, absent, or not yet marked, grouped by subject.
-- **Authentication**: Secure login system for students.
-- **Responsive Design**: Accessible on various devices, including desktops, tablets, and smartphones.
+- **Subject & Component Breakdown:** Displays Theory and Practical attendance alongside overall percentage meters.
+- **75% Bunk & Recovery Calculator:** Shows how many classes you can safely miss or must attend to reach your target criteria (with customizable per-subject targets).
+- **Interactive Simulation & Projections:** Toggle upcoming classes (`absent -> present -> none`), plan holidays, check today's lectures, and export your timetable (`.ics`).
+- **Dark / Light Mode:** Built with React 19, TypeScript, Vite, and Tailwind CSS.
 
+---
 
-### ⚙️ Installation
+## 1. Chrome / Edge Extension (Desktop)
 
-Install attendance-kiet locally using one of the following methods:
+1. Install dependencies and build the unpacked extension:
+   ```sh
+   npm install
+   npm run build
+   ```
+2. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
+3. Click **Load unpacked** and select the generated `dist/` folder.
+4. Click the **Attendance Buddy for GHRCE** toolbar icon to open the full-tab app, then click **Connect CyberVidya** to log in on `https://ghrce.cybervidya.net`.
 
-1. Clone the attendance-kiet repository:
-```sh
-git clone https://github.com/AmanDevelops/attendance-kiet
-```
+---
 
-2. Navigate to the project directory:
-```sh
-cd attendance-kiet
-```
+## 2. Android App (Capacitor)
 
-3. Install dependencies for the project:
+1. Build the web bundle and sync the Android project:
+   ```sh
+   npm run build
+   npx cap sync android
+   ```
+2. Build the debug APK (requires JDK 21 and Android SDK):
+   ```sh
+   cd android
+   ./gradlew assembleDebug    # Windows: .\gradlew.bat assembleDebug
+   ```
+3. Install `android/app/build/outputs/apk/debug/app-debug.apk` on your connected phone:
+   ```sh
+   adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+   ```
 
-**Using `npm`** &nbsp; [<img align="center" src="https://img.shields.io/badge/npm-CB3837.svg?style={badge_style}&logo=npm&logoColor=white" />](https://www.npmjs.com/)
+---
 
-```sh
-npm install
-```
-
-4. Start the application:
-
-```sh
-npm run dev
-```
-
-5. Build the project
-
-```sh
-npm run build
-```
-
-6. Run the build
-
-```sh
-npm run preview
-```
-
-7. Run the linter/formatter (optional)
+## Development & Tests
 
 ```sh
-npm run lint
+npm test        # Run attendance math unit tests
+npm run lint    # Check formatting & linting with Biome
+npm run build   # Type-check and bundle web + extension
 ```
 
 ---
 
-## Usage
+## License & Attribution
 
-- **Login**: Login through the cyber vidya credentials
-- **Today's Checkup**: On the dashboard, expand the "Today's Attendance" card to check which of today's classes were marked present, absent, or are still upcoming. It fetches on demand, so it only runs when you ask it to.
+Licensed under the **MIT License**.
 
-## Screenshots
-### Login
-![image](https://github.com/user-attachments/assets/ef34b744-3d9c-40e2-8928-57c239433296)
-### Dashboard
-![image](https://github.com/user-attachments/assets/dedd3a4a-218c-4862-80ee-bf294e02574d)
-
-
-## Contributing
-
-Contributions are welcome! If you'd like to contribute kindly open an issue first and take approval before working on it:
-
-1. Fork the repository.
-2. Create a new branch (`git checkout -b feature/YourFeature`).
-3. Make your changes.
-4. Commit your changes (`git commit -m 'Add some feature'`).
-5. Push to the branch (`git push origin feature/YourFeature`).
-6. Open a pull request.
-
-## License
-
-This project is licensed under the MIT License.
-
-## Contributors: 
-<br>
-<p align="left">
-   <a href="https://github.com/AmanDevelops/attendance-kiet/graphs/contributors">
-      <img src="https://contrib.rocks/image?repo=AmanDevelops/attendance-kiet">
-   </a>
-</p>
-
-
-For more information, visit the [live application](https://cybervidya.pages.dev/). 
+Forked and adapted from [AmanDevelops/attendance-kiet](https://github.com/AmanDevelops/attendance-kiet) for GHRCE CyberVidya.

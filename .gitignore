@@ -12,10 +12,22 @@ dist
 dist-ssr
 *.local
 
-# Environment files (keep the example committed)
+# Environment files
 .env
 .env.*
-!.env.example
+
+# Local sample payloads / tokens (never commit)
+what you need.txt
+sample-attendance.json
+*.token
+
+# Android / Gradle build artifacts
+.gradle/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
 
 # Editor directories and files
 .vscode/*
@@ -30,9 +42,3 @@ dist-ssr
 
 # Browser-generated when loading unpacked extensions
 extension/*/_metadata/
-
-# Local Netlify folder
-.netlify
-
-# Deno Deploy proxy is deployed separately and kept out of the app repo
-proxy-deno/

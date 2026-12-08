@@ -13,27 +13,31 @@ jobs:
   build-and-release:
     name: Build and Release
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Create Zip for Chrome
-        run: |
-          cd extension/chrome
-          zip -r ../../chrome.zip .
-          cd ../..
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
 
-      - name: Create XPI for Firefox
+      - name: Install Dependencies & Build Extension
         run: |
-          cd extension/firefox
-          zip -r ../../firefox.xpi .
-          cd ../..
+          npm ci
+          npm run build
+
+      - name: Package Extension Zip
+        run: |
+          cd dist
+          zip -r ../ghrce-attendance-extension.zip .
+          cd ..
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            chrome.zip
-            firefox.xpi
+            ghrce-attendance-extension.zip
           generate_release_notes: true

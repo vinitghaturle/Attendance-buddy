@@ -113,7 +113,7 @@ function generateICS(events: ScheduleEntry[]) {
 
 		ics += [
 			"BEGIN:VEVENT",
-			`UID:${event.courseCode}-${event.courseCompName}-${dtStart}@kietattendance`,
+			`UID:${event.courseCode}-${event.courseCompName}-${dtStart}@ghrceattendancebuddy`,
 			`DTSTAMP:${now}`,
 			`DTSTART:${dtStart}`,
 			`DTEND:${dtEnd}`,
