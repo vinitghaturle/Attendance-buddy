@@ -1,0 +1,45 @@
+{
+	"name": "attendance-buddy-ghrce",
+	"private": true,
+	"version": "1.0.0",
+	"type": "module",
+	"lint-staged": {
+		"*.{js,jsx,ts,tsx,json,jsonc}": "biome check --write"
+	},
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc -b && vite build",
+		"lint": "npx @biomejs/biome check --write .",
+		"preview": "vite preview",
+		"test": "node --experimental-strip-types --test \"tests/**/*.test.ts\"",
+		"prepare": "husky"
+	},
+	"dependencies": {
+		"@capacitor/core": "^9.1.1",
+		"@capacitor/preferences": "^9.0.2",
+		"@capgo/capacitor-inappbrowser": "^9.0.2",
+		"@ramonak/react-progress-bar": "^5.4.0",
+		"@tailwindcss/vite": "^4.1.12",
+		"axios": "^1.11.0",
+		"js-cookie": "^3.0.5",
+		"lucide-react": "^0.540.0",
+		"react": "^19.1.1",
+		"react-dom": "^19.1.1",
+		"tailwindcss": "^4.1.12"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.3.4",
+		"@capacitor/android": "^9.1.1",
+		"@capacitor/cli": "^8.6.3",
+		"@types/chrome": "^0.0.312",
+		"@types/js-cookie": "^3.0.6",
+		"@types/node": "^26.6.11",
+		"@types/react": "^19.2.2",
+		"@types/react-dom": "^19.2.2",
+		"@vitejs/plugin-react-swc": "^4.0.0",
+		"husky": "^9.1.7",
+		"lint-staged": "^16.2.6",
+		"typescript": "~5.8.3",
+		"vite": "^7.1.2"
+	}
+}

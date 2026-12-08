@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Attendance Buddy for GHRCE</string>
+    <string name="title_activity_main">Attendance Buddy for GHRCE</string>
+    <string name="package_name">com.ghrce.attendancebuddy</string>
+    <string name="custom_url_scheme">com.ghrce.attendancebuddy</string>
+</resources>

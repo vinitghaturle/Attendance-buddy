@@ -1,0 +1,21 @@
+[
+	{
+		"id": 1,
+		"priority": 1,
+		"action": {
+			"type": "modifyHeaders",
+			"requestHeaders": [
+				{ "header": "Origin", "operation": "remove" },
+				{
+					"header": "Referer",
+					"operation": "set",
+					"value": "https://ghrce.cybervidya.net/attendance/my-attendance"
+				}
+			]
+		},
+		"condition": {
+			"urlFilter": "|https://ghrce.cybervidya.net/api/",
+			"excludedRequestMethods": ["options"]
+		}
+	}
+]

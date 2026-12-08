@@ -1,0 +1,14 @@
+{
+	"name": "Attendance Buddy for GHRCE",
+	"short_name": "GHRCE Attendance",
+	"start_url": "/",
+	"display": "standalone",
+	"icons": [
+		{
+			"src": "/icons/favicon.png",
+			"sizes": "192x192",
+			"type": "image/png",
+			"purpose": "any maskable"
+		}
+	]
+}

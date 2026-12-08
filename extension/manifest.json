@@ -1,0 +1,35 @@
+{
+	"manifest_version": 3,
+	"name": "Attendance Buddy for GHRCE",
+	"version": "1.0.0",
+	"description": "Unofficial client-side attendance viewer and 75% bunk calculator for GHRCE students using CyberVidya.",
+	"icons": {
+		"48": "icons/icon-48.png",
+		"128": "icons/icon-128.png"
+	},
+	"permissions": ["storage", "tabs", "declarativeNetRequestWithHostAccess"],
+	"host_permissions": ["https://*.cybervidya.net/*"],
+	"action": {
+		"default_title": "Open Attendance Buddy for GHRCE"
+	},
+	"background": {
+		"service_worker": "background.js",
+		"type": "module"
+	},
+	"content_scripts": [
+		{
+			"matches": ["https://*.cybervidya.net/*"],
+			"js": ["content.js"],
+			"run_at": "document_end"
+		}
+	],
+	"declarative_net_request": {
+		"rule_resources": [
+			{
+				"id": "ghrce_api_header_bridge",
+				"enabled": true,
+				"path": "rules.json"
+			}
+		]
+	}
+}
