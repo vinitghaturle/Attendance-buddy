@@ -63,3 +63,12 @@ npm test        # Run attendance math unit tests
 npm run lint    # Check formatting & linting with Biome
 npm run build   # Type-check and bundle web + extension
 ```
+
+---
+
+## Author & Socials
+
+- **Source Code:** [Attendance-buddy on GitHub](https://github.com/vinitghaturle/Attendance-buddy)
+- **GitHub:** [vinitghaturle](https://github.com/vinitghaturle)
+- **LinkedIn:** [Vinit Ghaturle](https://www.linkedin.com/in/vinit-ghaturle-g6)
+- **Instagram:** [@vinitghaturle](https://www.instagram.com/vinitghaturle)
