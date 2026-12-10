@@ -12,6 +12,7 @@ import {
 	AttendanceDataContext,
 	useAttendanceCriteria,
 } from "./contexts/AppContext";
+import { fetchLiveStats } from "./core/analytics";
 import { fetchGHRCEAttendance, isAuthError } from "./core/api/client";
 import {
 	APP_VERSION,
@@ -25,6 +26,7 @@ import {
 	getAcceptedTermsVersion,
 	getAuthSession,
 	getCachedAttendance,
+	getCachedTotalInstalls,
 	setAcceptedTermsVersion,
 	TERMS_VERSION,
 } from "./core/storage/adapter";
@@ -76,6 +78,7 @@ function App() {
 		DEFAULT_REMOTE_CONFIG,
 	);
 	const [bannerDismissed, setBannerDismissed] = useState<boolean>(false);
+	const [totalInstalls, setTotalInstalls] = useState<number | null>(null);
 	const fetchInFlightRef = useRef<boolean>(false);
 
 	// Strictly single-fetch: only hits CyberVidya when no local cache exists
@@ -134,13 +137,17 @@ function App() {
 	useEffect(() => {
 		let active = true;
 		(async () => {
-			const [cached, acceptedVersion] = await Promise.all([
+			const [cached, acceptedVersion, cachedInstalls] = await Promise.all([
 				getCachedAttendance(),
 				getAcceptedTermsVersion(),
+				getCachedTotalInstalls(),
 			]);
 			if (!active) return;
 			setTermsAccepted(acceptedVersion === TERMS_VERSION);
 			setTermsReady(true);
+			if (cachedInstalls !== null) {
+				setTotalInstalls(cachedInstalls);
+			}
 			if (cached) {
 				setAttendanceData(cached.data);
 				setLastSyncedAt(cached.lastSyncedAt);
@@ -148,6 +155,9 @@ function App() {
 		})();
 		fetchRemoteConfig().then((cfg) => {
 			if (active) setRemoteConfig(cfg);
+		});
+		fetchLiveStats().then((count) => {
+			if (active && count !== null) setTotalInstalls(count);
 		});
 		return () => {
 			active = false;
@@ -246,6 +256,7 @@ function App() {
 				theme={theme}
 				onToggleTheme={toggleTheme}
 				onOpenTerms={() => setIsTnCVisible(true)}
+				totalInstalls={totalInstalls}
 			/>
 		</div>
 	);

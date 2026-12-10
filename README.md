@@ -6,6 +6,9 @@
   </p>
 
   <p>
+    <a href="https://github.com/vinitghaturle/Attendance-buddy/releases/latest">
+      <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fattendance-buddy-stats.minecraft44694469.workers.dev%2Fstats&query=%24.totalInstalls&suffix=%2B&label=Downloads&style=for-the-badge&color=43E0A8&labelColor=17153B" alt="Total Downloads" />
+    </a>
     <a href="https://github.com/vinitghaturle/Attendance-buddy">
       <img src="https://img.shields.io/badge/Source%20Code-GitHub-17153B?style=for-the-badge&logo=github&logoColor=white" alt="Source Code on GitHub" />
     </a>

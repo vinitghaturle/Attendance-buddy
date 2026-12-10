@@ -18,6 +18,9 @@ export const STORAGE_KEYS = {
 	CACHED_ATTENDANCE: "ghrce_cached_attendance_v1",
 	LAST_SYNCED_AT: "ghrce_last_synced_at_v1",
 	TERMS_ACCEPTED_VERSION: "terms_accepted_version",
+	CACHED_TOTAL_INSTALLS: "cached_total_installs",
+	INSTALL_TRACKED: "install_tracked_v1",
+	LAST_DAU_DATE: "last_dau_date_v1",
 } as const;
 
 export const DEFAULT_AUTH_PREFIX = "GlobalEducation ";
@@ -249,4 +252,20 @@ export async function getAcceptedTermsVersion(): Promise<string | null> {
 
 export async function setAcceptedTermsVersion(version: string): Promise<void> {
 	await storageAdapter.set(STORAGE_KEYS.TERMS_ACCEPTED_VERSION, version);
+}
+
+export async function getCachedTotalInstalls(): Promise<number | null> {
+	const raw = await storageAdapter.get(STORAGE_KEYS.CACHED_TOTAL_INSTALLS);
+	const cleaned = cleanStorageValue(raw).trim();
+	if (!cleaned) return null;
+	const parsed = Number.parseInt(cleaned, 10);
+	return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
+export async function setCachedTotalInstalls(count: number): Promise<void> {
+	if (!Number.isFinite(count) || count <= 0) return;
+	await storageAdapter.set(
+		STORAGE_KEYS.CACHED_TOTAL_INSTALLS,
+		String(Math.floor(count)),
+	);
 }
