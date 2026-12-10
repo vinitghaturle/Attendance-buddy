@@ -4,12 +4,73 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#FFF3D6">
-<title>Attendance Buddy for GHRCE: attendance tracker and 75% bunk calculator</title>
-<meta name="description" content="Unofficial, open-source attendance tracker and 75% bunk/recovery calculator for GHRCE CyberVidya. No passwords collected, no backend servers. Android APK and Chrome/Edge extension.">
-<meta property="og:title" content="Attendance Buddy for GHRCE">
-<meta property="og:description" content="Instant attendance tracking and a 75% bunk/recovery calculator for GHRCE CyberVidya. Zero passwords, zero servers.">
+<title>GHRCE Attendance &amp; 75% Bunk Calculator | Attendance Buddy</title>
+<meta name="description" content="Free, open-source GHRCE CyberVidya attendance tracker and 75% bunk/recovery calculator. Zero passwords collected, zero backend servers. Download Android APK or Chrome/Edge extension.">
+<meta name="keywords" content="GHRCE attendance tracker, CyberVidya attendance calculator, 75% attendance calculator, GHRCE bunk calculator, CyberVidya extension, GHRCE Android app, Attendance Buddy">
+<meta name="author" content="Vinit Ghaturle">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://vinitghaturle.github.io/Attendance-buddy/">
+
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Ccircle cx='23' cy='23' r='20' fill='%23FFC93C' stroke='%2317153B' stroke-width='3'/%3E%3Cpath d='M13 24 L20 31 L33 16' fill='none' stroke='%2317153B' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:site_name" content="Attendance Buddy for GHRCE">
+<meta property="og:locale" content="en_IN">
+<meta property="og:url" content="https://vinitghaturle.github.io/Attendance-buddy/">
+<meta property="og:title" content="GHRCE Attendance &amp; 75% Bunk Calculator | Attendance Buddy">
+<meta property="og:description" content="Instant GHRCE CyberVidya attendance tracking and 75% bunk/recovery math. Zero passwords stored, 100% client-side. Android APK &amp; Chrome/Edge extension.">
+<meta property="og:image" content="https://vinitghaturle.github.io/Attendance-buddy/favicon.png">
+<meta property="og:image:alt" content="Attendance Buddy for GHRCE logo">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="GHRCE Attendance &amp; 75% Bunk Calculator | Attendance Buddy">
+<meta name="twitter:description" content="Instant GHRCE CyberVidya attendance tracking and 75% bunk/recovery math. Zero passwords stored, zero servers.">
+<meta name="twitter:image" content="https://vinitghaturle.github.io/Attendance-buddy/favicon.png">
+
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "Attendance Buddy for GHRCE",
+      "url": "https://vinitghaturle.github.io/Attendance-buddy/",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "WebPage",
+      "name": "GHRCE Attendance & 75% Bunk Calculator | Attendance Buddy",
+      "url": "https://vinitghaturle.github.io/Attendance-buddy/",
+      "description": "Free, open-source GHRCE CyberVidya attendance tracker and 75% bunk/recovery calculator for Android and Chrome/Edge.",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Attendance Buddy for GHRCE",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Android, Chrome, Microsoft Edge",
+      "softwareVersion": "1.0.0",
+      "url": "https://vinitghaturle.github.io/Attendance-buddy/",
+      "downloadUrl": "https://github.com/vinitghaturle/Attendance-buddy/releases/download/v1.0.0/ghrce-attendance-android-v1.0.0.apk",
+      "image": "https://vinitghaturle.github.io/Attendance-buddy/favicon.png",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "INR"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Vinit Ghaturle",
+        "url": "https://github.com/vinitghaturle"
+      }
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@600;700&display=swap">
@@ -20,7 +81,7 @@
 <div class="wrap">
   <nav class="nav" aria-label="Main">
     <a class="brand" href="#top">
-      <svg aria-hidden="true" width="42" height="42" viewBox="0 0 46 46" style="flex:0 0 auto"><circle cx="23" cy="23" r="20" fill="#FFC93C" stroke="#17153B" stroke-width="3"/><path d="M13 24 L20 31 L33 16" fill="none" stroke="#17153B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <img src="logo.svg" alt="Attendance Buddy for GHRCE logo" width="42" height="42" decoding="async" style="flex:0 0 auto;border-radius:10px">
       <b>Attendance Buddy<br>for GHRCE</b>
     </a>
     <a class="navlink" href="https://github.com/vinitghaturle/Attendance-buddy" rel="noopener">
@@ -186,6 +247,32 @@
       <div class="after"><a class="btn btn-ext" id="dlExtStep" href="https://github.com/vinitghaturle/Attendance-buddy/releases/download/v1.0.0/ghrce-attendance-extension-v1.0.0.zip" rel="noopener">
         <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#17153B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M6 10l6 6 6-6"/><path d="M4 21h16"/></svg>
         <span>Download Extension</span></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="sec" id="faq" aria-labelledby="faqH">
+  <div class="wrap">
+    <div class="hand" style="font-size:28px;color:var(--tomato-ink);transform:rotate(-2deg);transform-origin:left center">got questions?</div>
+    <h2 class="title" id="faqH">Quick <span class="hl">answers.</span></h2>
+    <div class="faq">
+      <details open>
+        <summary>How does Attendance Buddy calculate my 75% bunk budget on CyberVidya?</summary>
+        <p>Attendance Buddy reads your subject-wise attended and total held lecture counts directly from your active GHRCE CyberVidya session. For any target percentage (default 75%, or custom per subject), it computes how many consecutive classes you can safely skip without dropping below the cutoff, or how many classes you must attend in a row to recover.</p>
+      </details>
+      <details>
+        <summary>Is it safe? Does Attendance Buddy store my CyberVidya password?</summary>
+        <p>Yes, it is 100% client-side and open source. You sign in and solve the CAPTCHA directly on the official GHRCE CyberVidya portal. Attendance Buddy never asks for or stores your roll number or password, has no central backend server, fetches attendance once per sign-in, and wipes the temporary auth token immediately after caching your data locally.</p>
+      </details>
+      <details>
+        <summary>Does it separate Theory and Practical attendance?</summary>
+        <p>Yes. Each course card displays Theory and Practical components side-by-side with individual target indicators, plus a Today's Checkup view and lecture-by-lecture daywise attendance history.</p>
+      </details>
+      <details>
+        <summary>Can I use it on both Android and laptop browsers?</summary>
+        <p>Yes. You can install the native Android APK on your phone or load the unpacked Chrome / Microsoft Edge extension on Windows, macOS, or Linux. Both versions share the same interface, dark/light themes, and bunk math.</p>
+      </details>
     </div>
   </div>
 </section>

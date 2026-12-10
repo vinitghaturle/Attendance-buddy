@@ -26,6 +26,7 @@ build/
 /docs/
 /notes/
 /reference/
+.agents
 
 # Design mockups, templates & scratch files
 /login/

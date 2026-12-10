@@ -1,0 +1,19 @@
+# Attendance Buddy for GHRCE
+
+> Free, open-source, zero-backend attendance tracker and 75% bunk/recovery calculator for G. H. Raisoni College of Engineering (GHRCE) students using CyberVidya.
+
+## Overview
+- **Website:** https://vinitghaturle.github.io/Attendance-buddy/
+- **Repository:** https://github.com/vinitghaturle/Attendance-buddy
+- **Author:** Vinit Ghaturle (https://github.com/vinitghaturle)
+- **License:** MIT (unofficial student utility; not affiliated with GHRCE or CyberVidya)
+
+## Downloads (v1.0.0)
+- **Android APK:** https://github.com/vinitghaturle/Attendance-buddy/releases/download/v1.0.0/ghrce-attendance-android-v1.0.0.apk
+- **Chrome / Edge Extension (.zip):** https://github.com/vinitghaturle/Attendance-buddy/releases/download/v1.0.0/ghrce-attendance-extension-v1.0.0.zip
+
+## Key Features
+- **Zero Password Handling:** Users sign in and solve CAPTCHA natively on the official GHRCE CyberVidya portal.
+- **Zero Central Backend:** All requests go directly from the user's device to CyberVidya; auth tokens are wiped after single-fetch caching.
+- **75% Bunk & Recovery Math:** Calculates safe skips and required consecutive classes per subject, with interactive upcoming lecture simulation.
+- **Theory & Practical Breakdown:** Side-by-side component tracking, custom per-subject target cutoffs, Today's Checkup, and daywise records.
