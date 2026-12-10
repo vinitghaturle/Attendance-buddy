@@ -1,42 +1,13 @@
-import Cookies from "js-cookie";
-import {
-	Calendar,
-	LogOut,
-	Palmtree,
-	RefreshCw,
-	User,
-	Wand2,
-} from "lucide-react";
-import { useState } from "react";
+import { LogOut, User } from "lucide-react";
 import { useAppContext } from "../../contexts/AppContext";
-import { AUTH_COOKIE_NAME } from "../../types/constants";
-import { exportSemesterICS } from "../CalendarExport";
 
 interface ProfileProps {
-	setShowProjection: React.Dispatch<React.SetStateAction<number>>;
-	showProjection: number;
-	setShowHolidayPlanner: React.Dispatch<React.SetStateAction<number>>;
-	showHolidayPlanner: number;
-	onRefresh: () => void;
-	refreshing: boolean;
 	lastSyncedAt: number | null;
 	onLogout: () => void;
 }
 
-export default function Profile({
-	setShowProjection,
-	showProjection,
-	setShowHolidayPlanner,
-	showHolidayPlanner,
-	onRefresh,
-	refreshing,
-	lastSyncedAt,
-	onLogout,
-}: ProfileProps) {
+export default function Profile({ lastSyncedAt, onLogout }: ProfileProps) {
 	const { attendanceData } = useAppContext();
-
-	const [calendarLoading, setCalendarLoading] = useState(false);
-	const [calendarError, setCalendarError] = useState("");
 
 	function handleLogout(): void {
 		onLogout();
@@ -44,120 +15,69 @@ export default function Profile({
 
 	if (!attendanceData) return null;
 
-	async function handleCalendarExport() {
-		const token = Cookies.get(AUTH_COOKIE_NAME);
-
-		if (!token) {
-			console.error("Missing token");
-			setCalendarError("Authentication failed. Please login again.");
-			return;
-		}
-
-		setCalendarLoading(true);
-		setCalendarError("");
-
-		try {
-			await exportSemesterICS();
-		} catch (err: unknown) {
-			console.error(err);
-			setCalendarError("Failed to export calendar. Please try again later.");
-		} finally {
-			setCalendarLoading(false);
-		}
-	}
+	const initials = (attendanceData.fullName || "")
+		.split(/\s+/)
+		.filter(Boolean)
+		.slice(0, 2)
+		.map((part) => part[0]?.toUpperCase() ?? "")
+		.join("");
 
 	return (
-		<div className="flex items-center sm:gap-4 justify-between">
-			<div className="flex items-center gap-responsive">
-				<User className="h-14 w-14" />{" "}
-				<div className="flex flex-col">
-					<h1 className="text-xl font-black text-black dark:text-white mb-1 style-text">
+		<div className="flex flex-col lg:flex-row lg:items-center gap-5 justify-between">
+			<div className="flex items-start sm:items-center gap-4">
+				<div
+					aria-hidden="true"
+					className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[3px] border-[var(--hazri-ink)] bg-[#FFC93C] text-2xl font-extrabold text-[#17153B] shadow-[3px_3px_0_var(--hazri-shadow)]"
+				>
+					{initials || <User className="h-8 w-8 stroke-[2.5]" />}
+				</div>
+				<div className="flex flex-col min-w-0">
+					<span className="font-hand text-2xl font-bold leading-none text-[var(--hazri-brick)]">
+						student register
+					</span>
+					<h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--hazri-ink)] mb-2">
 						{attendanceData.fullName}
 					</h1>
-					<p className="text-xs text-black dark:text-white font-semibold style-text mb-0.5">
-						{attendanceData.registrationNumber}
-						{attendanceData.rollNumber ? ` (Roll ${attendanceData.rollNumber})` : ""} |{" "}
-						{attendanceData.branchShortName} - Section{" "}
-						{attendanceData.sectionName}
-					</p>
-					<p className="text-xs text-black dark:text-white font-semibold style-text">
-						{attendanceData.degreeName
-							? `${attendanceData.degreeName} | `
-							: ""}
-						{attendanceData.semesterName}
-						{attendanceData.academicSessionName
-							? ` (${attendanceData.academicSessionName})`
-							: ""}
-					</p>
+					<div className="flex flex-wrap items-center gap-2">
+						<span className="inline-flex items-center px-2.5 py-0.5 text-xs font-extrabold bg-[#43E0A8] text-[#17153B] border-2 border-[#17153B] rounded-lg">
+							{attendanceData.registrationNumber}
+							{attendanceData.rollNumber
+								? ` (Roll ${attendanceData.rollNumber})`
+								: ""}
+						</span>
+						<span className="inline-flex items-center px-2.5 py-0.5 text-xs font-extrabold bg-[#6EC7FF] text-[#17153B] border-2 border-[#17153B] rounded-lg">
+							{attendanceData.branchShortName} · Sec{" "}
+							{attendanceData.sectionName}
+						</span>
+						<span className="inline-flex items-center px-2.5 py-0.5 text-xs font-extrabold bg-[#FFC93C] text-[#17153B] border-2 border-[#17153B] rounded-lg">
+							{attendanceData.degreeName
+								? `${attendanceData.degreeName} · `
+								: ""}
+							{attendanceData.semesterName}
+							{attendanceData.academicSessionName
+								? ` (${attendanceData.academicSessionName})`
+								: ""}
+						</span>
+					</div>
 					{lastSyncedAt && (
-						<p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+						<p className="text-xs font-semibold text-[var(--hazri-muted)] mt-1.5">
 							Last synced: {new Date(lastSyncedAt).toLocaleTimeString()}
 						</p>
 					)}
 				</div>
 			</div>
-			{calendarError && (
-				<p className="text-red-600 dark:text-red-400 text-l mt-2">
-					{calendarError}
-				</p>
-			)}
-			<div className="flex flex-col md:flex-row gap-2 self-start md:self-auto">
-				<button
-					type="button"
-					onClick={onRefresh}
-					disabled={refreshing}
-					className="style-border style-text py-2 px-2 text-xs font-bold flex items-center gap-responsive text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 dark:hover:bg-emerald-900 focus:outline-none transform hover:-translate-y-1 transition-transform disabled:opacity-50 cursor-pointer w-auto"
-				>
-					<RefreshCw
-						className={`h-4 w-4 shrink-0 ${refreshing ? "animate-spin" : ""}`}
-					/>
-					<span className="hide-text-below-352 text-xs">
-						{refreshing ? "Refreshing..." : "Refresh"}
-					</span>
-				</button>
-
-				<button
-					type="button"
-					onClick={() => setShowProjection((prev) => prev + 1)}
-					className="style-border style-text py-2 px-2 text-xs font-bold flex items-center gap-responsive text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 hover:bg-blue-100 dark:hover:bg-blue-900 focus:outline-none transform hover:-translate-y-1 transition-transform w-auto"
-				>
-					<Wand2 className="h-4 w-4 shrink-0" />
-					<span className="hide-text-below-352 text-xs">
-						{showProjection % 2 === 1 ? "Hide Projection" : "Show Projection"}
-					</span>
-				</button>
-
-				<button
-					type="button"
-					onClick={() => setShowHolidayPlanner((prev) => prev + 1)}
-					className="style-border style-text py-2 px-2 text-xs font-bold flex items-center gap-responsive text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950 hover:bg-amber-100 dark:hover:bg-amber-900 focus:outline-none transform hover:-translate-y-1 transition-transform w-auto"
-				>
-					<Palmtree className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-					<span className="hide-text-below-352 text-xs">
-						{showHolidayPlanner % 2 === 1 ? "Hide Holidays" : "Plan Holiday"}
-					</span>
-				</button>
-
-				<button
-					type="button"
-					onClick={handleCalendarExport}
-					disabled={calendarLoading}
-					className="style-border style-text py-2 px-2 text-xs font-bold flex items-center gap-responsive text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 hover:bg-blue-100 dark:hover:bg-blue-900 transition-transform hover:-translate-y-1 disabled:opacity-50"
-				>
-					<Calendar className="h-4 w-4 shrink-0" />
-					<span className="hide-text-below-352 text-xs">
-						{calendarLoading ? "Exporting..." : "Add to Calendar"}
-					</span>
-				</button>
-
+			<div className="flex flex-col items-start lg:items-end gap-1.5 self-start lg:self-center">
 				<button
 					type="button"
 					onClick={handleLogout}
-					className="style-border style-text py-2 px-1.5 sm:px-3 text-xs font-bold flex items-center gap-1 cursor-pointer hover:text-white hover:bg-black dark:hover:text-black dark:hover:bg-white transform transition-transform duration-300 hover:-translate-y-1 focus:outline-none hover:transition-all hover:duration-300 w-auto"
+					className="hazri-btn py-2.5 px-4 text-xs sm:text-sm font-extrabold flex items-center gap-2 text-[#17153B] bg-[#FFC93C]"
 				>
-					<LogOut className="h-4 w-4 shrink-0" />
-					<span className="hide-text-below-352">Logout</span>
+					<LogOut className="h-4 w-4 shrink-0 stroke-[2.5]" />
+					<span>Log Out</span>
 				</button>
+				<p className="text-[11px] font-semibold text-[var(--hazri-muted)]">
+					To refresh attendance, click Log Out and reconnect.
+				</p>
 			</div>
 		</div>
 	);

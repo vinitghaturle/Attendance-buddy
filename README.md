@@ -63,11 +63,3 @@ npm test        # Run attendance math unit tests
 npm run lint    # Check formatting & linting with Biome
 npm run build   # Type-check and bundle web + extension
 ```
-
----
-
-## License & Attribution
-
-Licensed under the **MIT License**.
-
-Forked and adapted from [AmanDevelops/attendance-kiet](https://github.com/AmanDevelops/attendance-kiet) for GHRCE CyberVidya.

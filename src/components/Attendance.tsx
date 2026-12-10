@@ -2,24 +2,16 @@ import Cookies from "js-cookie";
 import { X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useAppContext } from "../contexts/AppContext";
-import {
-	AUTH_COOKIE_NAME,
-	COOKIE_EXPIRY,
-	STUDENT_ID_COOKIE_NAME,
-} from "../types/constants";
+import { AUTH_COOKIE_NAME, STUDENT_ID_COOKIE_NAME } from "../types/constants";
 import type {
 	AttendanceComponentInfo,
 	CourseAttendanceInfo,
 } from "../types/response";
-import { fetchStudentId } from "../types/utils";
 import CourseCard from "./Attendance/CourseCard";
 import Profile from "./Attendance/Profile";
-import Projections from "./Attendance/Projections";
 import DaywiseReport from "./Daywise";
-import HolidayPlanner from "./HolidayPlanner";
 import OverallAtt from "./OverallAtt";
 import TodayCheckup from "./TodayCheckup";
-import WinterSnow from "./WinterSnow";
 
 export interface SelectedComponentType {
 	course: CourseAttendanceInfo;
@@ -27,18 +19,11 @@ export interface SelectedComponentType {
 }
 
 interface AttendanceProps {
-	onRefresh: () => void;
-	refreshing: boolean;
 	lastSyncedAt: number | null;
 	onLogout: () => void;
 }
 
-function Attendance({
-	onRefresh,
-	refreshing,
-	lastSyncedAt,
-	onLogout,
-}: AttendanceProps) {
+function Attendance({ lastSyncedAt, onLogout }: AttendanceProps) {
 	const { attendanceData } = useAppContext();
 	const [studentId, setStudentId] = useState<number | null>(() => {
 		const cookieStudentId = (Cookies.get(STUDENT_ID_COOKIE_NAME) || "")
@@ -57,9 +42,6 @@ function Attendance({
 	const [selectedComponent, setSelectedComponent] =
 		useState<SelectedComponentType | null>(null);
 	const [isDaywiseModalOpen, setIsDaywiseModalOpen] = useState(false);
-
-	const [showProjection, setShowProjection] = useState<number>(0);
-	const [showHolidayPlanner, setShowHolidayPlanner] = useState<number>(0);
 
 	const handleViewDaywiseAttendance = useCallback(
 		(
@@ -85,51 +67,17 @@ function Attendance({
 		window.scrollTo({ top: 0, behavior: "instant" });
 	}, []);
 
-	useEffect(() => {
-		const token = Cookies.get(AUTH_COOKIE_NAME) || "";
-		if (token) {
-			fetchStudentId(token).then((id) => {
-				if (id) {
-					setStudentId(id);
-					Cookies.set(STUDENT_ID_COOKIE_NAME, String(id), {
-						expires: COOKIE_EXPIRY,
-					});
-				}
-			});
-		}
-	}, []);
-
 	if (!attendanceData) return null;
 
 	return (
 		<div className="relative isolate flex grow flex-col">
 			<div className="container mx-auto grow px-4 pt-8 pb-32">
-				<div
-					data-snow-surface="collect"
-					className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-8 style-border style-fade-in"
-				>
+				<div className="hazri-card p-5 sm:p-6 mb-8 style-fade-in">
 					<div className="flex flex-col  gap-4">
-						<Profile
-							setShowProjection={setShowProjection}
-							showProjection={showProjection}
-							setShowHolidayPlanner={setShowHolidayPlanner}
-							showHolidayPlanner={showHolidayPlanner}
-							onRefresh={onRefresh}
-							refreshing={refreshing}
-							lastSyncedAt={lastSyncedAt}
-							onLogout={onLogout}
-						/>
+						<Profile lastSyncedAt={lastSyncedAt} onLogout={onLogout} />
 					</div>
 				</div>
 				<div>
-					<div className={`${showProjection % 2 === 1 ? "block" : "hidden"}`}>
-						{showProjection > 0 && <Projections />}
-					</div>
-					<HolidayPlanner
-						showPlanner={showHolidayPlanner}
-						setShowPlanner={setShowHolidayPlanner}
-						studentId={studentId}
-					/>
 					<TodayCheckup studentId={studentId} />
 					<OverallAtt />
 				</div>
@@ -141,7 +89,6 @@ function Attendance({
 								key={`${course.courseCode}-${course.courseId}-${index}`}
 								onViewDaywiseAttendance={handleViewDaywiseAttendance}
 								course={course}
-								showSnowman={index === 0}
 							/>
 						),
 					)}
@@ -149,12 +96,12 @@ function Attendance({
 
 				{/*  Modal to Show Daywise Attendance */}
 				{isDaywiseModalOpen && selectedComponent && (
-					<div className="fixed inset-0 bg-transparent dark:bg-black/60 backdrop-blur-[3px]  flex items-center justify-center z-50 px-4">
-						<div className="relative bg-white dark:bg-gray-800 bg-opacity-90 backdrop-blur-md p-4 rounded-lg shadow-lg max-w-3xl w-full style-border">
-							<div className="flex justify-between items-center mb-4 ">
-								<h2 className="text-lg">
+					<div className="fixed inset-0 bg-black/50 backdrop-blur-[3px] flex items-center justify-center z-50 px-4">
+						<div className="relative hazri-card p-5 sm:p-6 max-w-3xl w-full">
+							<div className="flex justify-between items-center gap-4 mb-4">
+								<h2 className="text-lg sm:text-xl font-extrabold text-[var(--hazri-ink)]">
 									Daywise Attendance for{" "}
-									<span className="font-bold">
+									<span className="hazri-hl">
 										{selectedComponent.course.courseName} -{" "}
 										{selectedComponent.component.componentName}
 									</span>
@@ -162,10 +109,11 @@ function Attendance({
 
 								<button
 									type="button"
-									className="text-red-500 text-xl font-bold cursor-pointer"
+									aria-label="Close daywise attendance"
+									className="hazri-btn bg-[#FF5B3A] text-[#17153B] p-1.5 rounded-xl shrink-0"
 									onClick={() => setIsDaywiseModalOpen(false)}
 								>
-									<X />
+									<X className="h-5 w-5 stroke-[2.5]" />
 								</button>
 							</div>
 
@@ -188,7 +136,6 @@ function Attendance({
 					</div>
 				)}
 			</div>
-			<WinterSnow />
 		</div>
 	);
 }

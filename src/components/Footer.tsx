@@ -4,21 +4,36 @@ import type { Theme } from "../utils/theme";
 interface FooterProps {
 	theme: Theme;
 	onToggleTheme: () => void;
+	onOpenTerms: () => void;
 }
 
-function Footer({ theme, onToggleTheme }: FooterProps) {
+function Footer({ theme, onToggleTheme, onOpenTerms }: FooterProps) {
 	return (
-		<footer className="bg-white dark:bg-gray-800 shadow-md mt-auto style-border">
+		<footer className="bg-[var(--hazri-surface)] border-t-[3px] border-[var(--hazri-ink)] mt-auto">
 			<div className="max-w-7xl mx-auto py-5 px-4 sm:px-6 lg:px-8">
 				<div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-					<div className="text-center sm:text-left">
-						<p className="text-sm font-extrabold text-gray-800 dark:text-gray-100 style-text">
-							Attendance Buddy for GHRCE
-						</p>
-						<p className="text-xs text-gray-500 dark:text-gray-400">
-							Unofficial open-source student tool (MIT License). Not affiliated
-							with GHRCE or CyberVidya.
-						</p>
+					<div className="flex items-center gap-3 text-center sm:text-left">
+						<img
+							src="/logo.svg"
+							alt="Attendance Buddy logo"
+							className="hidden sm:block h-9 w-9 shrink-0 rounded-xl border-2 border-[var(--hazri-ink)] bg-[#FFF3D6] object-contain p-0.5"
+						/>
+						<div>
+							<p className="text-base font-extrabold text-[var(--hazri-ink)]">
+								Attendance Buddy for GHRCE
+							</p>
+							<p className="text-xs font-medium text-[var(--hazri-muted)]">
+								Unofficial student tool. Not affiliated with GHRCE or
+								CyberVidya.{" "}
+								<button
+									type="button"
+									onClick={onOpenTerms}
+									className="underline underline-offset-2 font-bold text-[var(--hazri-ink)] hover:text-[var(--hazri-brick)] cursor-pointer"
+								>
+									Terms &amp; Conditions
+								</button>
+							</p>
+						</div>
 					</div>
 
 					<button
@@ -28,12 +43,14 @@ function Footer({ theme, onToggleTheme }: FooterProps) {
 						aria-label={
 							theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
 						}
-						className="style-border style-text inline-flex items-center gap-2 px-3 py-2 text-xs font-black cursor-pointer bg-white text-black hover:bg-gray-100 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 transition-colors"
+						className={`hazri-btn inline-flex items-center gap-2 px-4 py-2 text-xs font-extrabold text-[#17153B] ${
+							theme === "dark" ? "bg-[#FFC93C]" : "bg-[#C9BBFF]"
+						}`}
 					>
 						{theme === "dark" ? (
-							<Sun className="h-4 w-4" />
+							<Sun className="h-4 w-4 stroke-[2.5]" />
 						) : (
-							<Moon className="h-4 w-4" />
+							<Moon className="h-4 w-4 stroke-[2.5]" />
 						)}
 						<span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
 					</button>

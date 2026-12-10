@@ -433,10 +433,7 @@ export default function TodayCheckup({
 	};
 
 	return (
-		<div
-			data-snow-surface
-			className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-8 style-border style-fade-in"
-		>
+		<div className="hazri-card p-5 sm:p-6 mb-8 style-fade-in">
 			<div className="flex items-center justify-between gap-2">
 				<button
 					type="button"
@@ -444,9 +441,11 @@ export default function TodayCheckup({
 					className="flex items-center gap-2 text-left cursor-pointer bg-transparent border-none p-0"
 					aria-expanded={isExpanded}
 				>
-					<CalendarCheck className="h-6 w-6 text-blue-600 dark:text-blue-400 shrink-0" />
+					<div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#17153B] bg-[#6EC7FF] text-[#17153B] shrink-0">
+						<CalendarCheck className="h-5 w-5 stroke-[2.5]" />
+					</div>
 					<span className="flex flex-col items-start">
-						<span className="style-text text-md font-semibold text-black dark:text-white uppercase">
+						<span className="text-base sm:text-lg font-extrabold text-[var(--hazri-ink)]">
 							Today&apos;s Attendance
 						</span>
 						{isLoading ? (
@@ -490,10 +489,10 @@ export default function TodayCheckup({
 					<button
 						type="button"
 						onClick={handleCheck}
-						className="style-border style-text py-1.5 px-2 text-xs font-bold flex items-center gap-1 cursor-pointer hover:text-white hover:bg-black dark:hover:text-black dark:hover:bg-white transition-colors uppercase"
+						className="hazri-btn py-1.5 px-3 text-xs font-extrabold flex items-center gap-1.5 bg-[#43E0A8] text-[#17153B]"
 					>
-						<RefreshCw className="h-3.5 w-3.5" />
-						REFRESH
+						<RefreshCw className="h-3.5 w-3.5 stroke-[2.5]" />
+						Check again
 					</button>
 				)}
 			</div>
@@ -506,11 +505,11 @@ export default function TodayCheckup({
 							onClick={goToPreviousDay}
 							disabled={isLoading}
 							aria-label="Previous day"
-							className="style-border p-1.5 cursor-pointer hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+							className="hazri-btn p-1.5 rounded-xl bg-[var(--hazri-surface-soft)] text-[var(--hazri-ink)]"
 						>
-							<ChevronLeft className="h-4 w-4" />
+							<ChevronLeft className="h-4 w-4 stroke-[2.5]" />
 						</button>
-						<span className="style-text text-sm font-bold text-black dark:text-white uppercase">
+						<span className="text-sm font-extrabold text-[var(--hazri-ink)] uppercase tracking-wide">
 							{formatDateLabel(selectedDate, isToday)}
 						</span>
 						<button
@@ -518,9 +517,9 @@ export default function TodayCheckup({
 							onClick={goToNextDay}
 							disabled={isToday || isLoading}
 							aria-label="Next day"
-							className="style-border p-1.5 cursor-pointer hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+							className="hazri-btn p-1.5 rounded-xl bg-[var(--hazri-surface-soft)] text-[var(--hazri-ink)]"
 						>
-							<ChevronRight className="h-4 w-4" />
+							<ChevronRight className="h-4 w-4 stroke-[2.5]" />
 						</button>
 					</div>
 
@@ -579,9 +578,9 @@ export default function TodayCheckup({
 								<button
 									type="button"
 									onClick={handleCheck}
-									className="style-border style-text shrink-0 py-1.5 px-2 text-xs font-bold flex items-center gap-1 cursor-pointer hover:text-white hover:bg-black dark:hover:text-black dark:hover:bg-white transition-colors uppercase"
+									className="hazri-btn shrink-0 py-1.5 px-3 text-xs font-extrabold flex items-center gap-1 bg-[#FFC93C] text-[#17153B]"
 								>
-									<RefreshCw className="h-3.5 w-3.5" />
+									<RefreshCw className="h-3.5 w-3.5 stroke-[2.5]" />
 									Try again
 								</button>
 							</div>

@@ -108,23 +108,23 @@ export default function CustomizeSubjectsModal({
 		>
 			<div
 				ref={dialogRef}
-				className="relative bg-white dark:bg-gray-800 w-full max-w-lg max-h-[85vh] flex flex-col rounded-lg style-border style-fade-in overflow-hidden"
+				className="relative hazri-card w-full max-w-lg max-h-[85vh] flex flex-col style-fade-in overflow-hidden"
 			>
-				<div className="shrink-0 flex items-start justify-between gap-3 p-4 border-b-2 border-black dark:border-gray-600 bg-gray-50 dark:bg-gray-900">
+				<div className="shrink-0 flex items-start justify-between gap-3 p-4 border-b-[3px] border-[var(--hazri-ink)] bg-[#C9BBFF] dark:bg-[#252152]">
 					<div className="min-w-0">
 						<div className="flex items-center gap-2">
-							<Sliders className="w-4 h-4 text-black dark:text-gray-100 shrink-0" />
+							<Sliders className="w-4 h-4 text-[#17153B] dark:text-[#FFF3D6] shrink-0 stroke-[2.5]" />
 							<h2
 								id="customize-subjects-title"
-								className="text-sm sm:text-base font-black style-text text-gray-900 dark:text-gray-100"
+								className="text-base font-extrabold text-[#17153B] dark:text-[#FFF3D6]"
 							>
 								Customize by Subject
 							</h2>
 						</div>
-						<p className="text-[11px] sm:text-xs text-gray-600 dark:text-gray-300 mt-1">
+						<p className="text-xs font-medium text-[#17153B]/80 dark:text-[#B8B2D8] mt-1">
 							Set custom target criteria per course. Other subjects follow the
 							global target (
-							<span className="font-semibold tabular-nums">
+							<span className="font-extrabold tabular-nums">
 								{targetPercentage}%
 							</span>
 							).
@@ -135,9 +135,9 @@ export default function CustomizeSubjectsModal({
 						type="button"
 						onClick={onClose}
 						aria-label="Close customize modal"
-						className="p-1.5 text-black dark:text-gray-100 bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 border-2 border-black dark:border-gray-400 rounded shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] transition-colors cursor-pointer shrink-0"
+						className="hazri-btn p-1.5 rounded-xl bg-[#FF5B3A] text-[#17153B] shrink-0"
 					>
-						<X className="w-4 h-4" />
+						<X className="w-4 h-4 stroke-[2.5]" />
 					</button>
 				</div>
 
@@ -233,12 +233,12 @@ export default function CustomizeSubjectsModal({
 					)}
 				</div>
 
-				<div className="shrink-0 flex items-center justify-between p-3 sm:p-4 border-t-2 border-black dark:border-gray-600 bg-gray-50 dark:bg-gray-900 gap-2">
+				<div className="shrink-0 flex items-center justify-between p-3 sm:p-4 border-t-[3px] border-[var(--hazri-ink)] bg-[var(--hazri-surface-soft)] gap-2">
 					<button
 						type="button"
 						onClick={resetAllSubjectOverrides}
 						disabled={activeOverrideCount === 0}
-						className="style-border style-text px-3 py-1.5 text-xs font-bold bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+						className="hazri-btn px-3.5 py-2 text-xs font-extrabold bg-[var(--hazri-surface)] text-[var(--hazri-ink)]"
 					>
 						Reset All to Global
 					</button>
@@ -246,7 +246,7 @@ export default function CustomizeSubjectsModal({
 					<button
 						type="button"
 						onClick={onClose}
-						className="style-border style-text px-4 py-1.5 text-xs font-bold bg-black text-white dark:bg-gray-200 dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors cursor-pointer"
+						className="hazri-btn px-5 py-2 text-xs font-extrabold bg-[#43E0A8] text-[#17153B]"
 					>
 						Done
 					</button>

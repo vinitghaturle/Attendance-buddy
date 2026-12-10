@@ -7,14 +7,32 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Dependencies & build outputs
+node_modules/
+dist/
+dist-ssr/
+build/
+.next/
 *.local
 
 # Environment files
 .env
 .env.*
+
+# AI & reference docs (keep only main README.md)
+*.md
+!README.md
+/docs/
+/notes/
+/reference/
+
+# Design mockups, templates & scratch files
+/login/
+/attendance/
+/templates/
+/examples/
+*.tmp
+*.bak
 
 # Local sample payloads / tokens (never commit)
 what you need.txt
@@ -29,11 +47,11 @@ android/build/
 android/local.properties
 android/capacitor-cordova-android-plugins/build/
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
+# Editor & OS files
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj

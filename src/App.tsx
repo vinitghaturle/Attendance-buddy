@@ -1,8 +1,12 @@
-import Cookies from "js-cookie";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Attendance from "./components/Attendance";
 import Footer from "./components/Footer";
 import LoginForm from "./components/LoginForm";
+import {
+	RemoteAnnouncementBanner,
+	RemoteBlockScreen,
+} from "./components/RemoteGateScreen";
+import TermsGate from "./components/TermsGate";
 import TnC from "./components/TnC";
 import {
 	AttendanceDataContext,
@@ -10,16 +14,22 @@ import {
 } from "./contexts/AppContext";
 import { fetchGHRCEAttendance, isAuthError } from "./core/api/client";
 import {
+	APP_VERSION,
+	DEFAULT_REMOTE_CONFIG,
+	fetchRemoteConfig,
+	isVersionLower,
+	type RemoteConfig,
+} from "./core/remoteConfig";
+import {
 	clearAuthSession,
+	getAcceptedTermsVersion,
 	getAuthSession,
 	getCachedAttendance,
+	setAcceptedTermsVersion,
+	TERMS_VERSION,
 } from "./core/storage/adapter";
-import {
-	COOKIE_EXPIRY,
-	STUDENT_ID_COOKIE_NAME,
-} from "./types/constants";
 import type { StudentDetails } from "./types/response";
-import { clearAuthCookies, setAuthCookie } from "./utils/jwt";
+import { clearAuthCookies } from "./utils/jwt";
 import {
 	applyTheme,
 	getInitialTheme,
@@ -60,40 +70,52 @@ function App() {
 	};
 
 	const [isTnCVisible, setIsTnCVisible] = useState<boolean>(false);
+	const [termsReady, setTermsReady] = useState<boolean>(false);
+	const [termsAccepted, setTermsAccepted] = useState<boolean>(false);
+	const [remoteConfig, setRemoteConfig] = useState<RemoteConfig>(
+		DEFAULT_REMOTE_CONFIG,
+	);
+	const [bannerDismissed, setBannerDismissed] = useState<boolean>(false);
+	const fetchInFlightRef = useRef<boolean>(false);
 
-	const syncSessionAndFetch = useCallback(async (showMissingError: boolean) => {
+	// Strictly single-fetch: only hits CyberVidya when no local cache exists
+	// and the user explicitly triggers login / Load Attendance.
+	const loadAttendanceOnce = useCallback(async () => {
+		if (fetchInFlightRef.current) return;
+		fetchInFlightRef.current = true;
 		setLoading(true);
 		setAuthError("");
 		try {
+			const cached = await getCachedAttendance();
+			if (cached) {
+				setAttendanceData(cached.data);
+				setLastSyncedAt(cached.lastSyncedAt);
+				setIsReconnect(false);
+				return;
+			}
+
 			const session = await getAuthSession();
 			if (!session) {
-				if (showMissingError) {
-					setAuthError(
-						"No active CyberVidya session detected. Please click 'Connect CyberVidya', log in with CAPTCHA, and then try again.",
-					);
-				}
+				setAuthError(
+					"No active CyberVidya session detected. Please click 'Connect CyberVidya', log in with CAPTCHA, and then try again.",
+				);
 				setAttendanceData(null);
 				return;
 			}
 
-			// Keep cookies synced for secondary views (Daywise, Projections, HolidayPlanner)
-			setAuthCookie(session.authenticationtoken);
-			Cookies.set(STUDENT_ID_COOKIE_NAME, session.id, {
-				expires: COOKIE_EXPIRY,
-			});
-
 			const data = await fetchGHRCEAttendance(session);
-			setAttendanceData(data);
-			setLastSyncedAt(Date.now());
+			// Ensure no auth cookies linger after the single fetch.
+			clearAuthCookies();
+			const freshCache = await getCachedAttendance();
+			setAttendanceData(freshCache?.data ?? data);
+			setLastSyncedAt(freshCache?.lastSyncedAt ?? Date.now());
 			setIsReconnect(false);
 		} catch (err: unknown) {
 			if (isAuthError(err)) {
 				clearAuthCookies();
 				setAttendanceData(null);
 				setIsReconnect(err.code === "UNAUTHORIZED");
-				if (err.code === "UNAUTHORIZED" || showMissingError) {
-					setAuthError(err.message);
-				}
+				setAuthError(err.message);
 			} else {
 				const message =
 					err instanceof Error
@@ -102,27 +124,40 @@ function App() {
 				setAuthError(message);
 			}
 		} finally {
+			fetchInFlightRef.current = false;
 			setLoading(false);
 		}
 	}, []);
 
-	// Initial load on dashboard open (no background polling)
+	// Initial load on app open: read ONLY from local cache, check terms version,
+	// and fetch remote kill-switch/version config (fail-open). Never auto-fetch attendance.
 	useEffect(() => {
 		let active = true;
 		(async () => {
-			const cached = await getCachedAttendance();
-			if (active && cached) {
+			const [cached, acceptedVersion] = await Promise.all([
+				getCachedAttendance(),
+				getAcceptedTermsVersion(),
+			]);
+			if (!active) return;
+			setTermsAccepted(acceptedVersion === TERMS_VERSION);
+			setTermsReady(true);
+			if (cached) {
 				setAttendanceData(cached.data);
 				setLastSyncedAt(cached.lastSyncedAt);
 			}
-			if (active) {
-				await syncSessionAndFetch(false);
-			}
 		})();
+		fetchRemoteConfig().then((cfg) => {
+			if (active) setRemoteConfig(cfg);
+		});
 		return () => {
 			active = false;
 		};
-	}, [syncSessionAndFetch]);
+	}, []);
+
+	const handleAcceptTerms = useCallback(async () => {
+		await setAcceptedTermsVersion(TERMS_VERSION);
+		setTermsAccepted(true);
+	}, []);
 
 	const handleLogout = useCallback(async () => {
 		await clearAuthSession();
@@ -158,32 +193,48 @@ function App() {
 		],
 	);
 
+	const isKilled = remoteConfig.killSwitch;
+	const isForceUpdate = isVersionLower(
+		APP_VERSION,
+		remoteConfig.minSupportedVersion,
+	);
+	const hasSoftUpdate = isVersionLower(APP_VERSION, remoteConfig.latestVersion);
+
 	return (
-		<div className="min-h-screen bg-gray-100 text-black dark:bg-gray-950 dark:text-gray-100 flex flex-col">
-			<div className="overflow-hidden bg-blue-50 dark:bg-blue-950/60 border-b border-blue-200 dark:border-blue-900 w-full">
-				<div className="py-2 px-4 text-center text-xs sm:text-sm font-medium text-blue-800 dark:text-blue-200">
+		<div className="min-h-screen hazri-canvas text-[var(--hazri-ink)] flex flex-col">
+			<div className="overflow-hidden bg-[#6EC7FF] dark:bg-[#252152] border-b-[3px] border-[var(--hazri-ink)] w-full">
+				<div className="py-2 px-4 text-center text-xs sm:text-sm font-bold text-[#17153B] dark:text-[#FFF3D6]">
 					<strong>Attendance Buddy for GHRCE</strong> — Unofficial client-side
 					student tool. All data stays locally in your browser.
 				</div>
 			</div>
+			{!isKilled && !isForceUpdate && !bannerDismissed && attendanceData && (
+				<RemoteAnnouncementBanner
+					config={remoteConfig}
+					hasSoftUpdate={hasSoftUpdate}
+					onDismiss={() => setBannerDismissed(true)}
+				/>
+			)}
 			<div className="grow flex flex-col justify-center">
 				<AttendanceDataContext.Provider value={contextValue}>
-					{!attendanceData ? (
-						isTnCVisible ? (
-							<TnC setIsPasswordVisible={setIsTnCVisible} />
-						) : (
-							<LoginForm
-								setIsTnCVisible={setIsTnCVisible}
-								onRetryConnect={() => void syncSessionAndFetch(true)}
-								loading={loading}
-								error={authError}
-								isReconnect={isReconnect}
-							/>
-						)
+					{isKilled ? (
+						<RemoteBlockScreen mode="kill" config={remoteConfig} />
+					) : isForceUpdate ? (
+						<RemoteBlockScreen mode="update" config={remoteConfig} />
+					) : !termsReady ? null : !termsAccepted ? (
+						<TermsGate onAccept={() => void handleAcceptTerms()} />
+					) : isTnCVisible ? (
+						<TnC setIsPasswordVisible={setIsTnCVisible} />
+					) : !attendanceData ? (
+						<LoginForm
+							setIsTnCVisible={setIsTnCVisible}
+							onRetryConnect={() => void loadAttendanceOnce()}
+							loading={loading}
+							error={authError}
+							isReconnect={isReconnect}
+						/>
 					) : (
 						<Attendance
-							onRefresh={() => void syncSessionAndFetch(true)}
-							refreshing={loading}
 							lastSyncedAt={lastSyncedAt}
 							onLogout={() => void handleLogout()}
 						/>
@@ -191,7 +242,11 @@ function App() {
 				</AttendanceDataContext.Provider>
 			</div>
 
-			<Footer theme={theme} onToggleTheme={toggleTheme} />
+			<Footer
+				theme={theme}
+				onToggleTheme={toggleTheme}
+				onOpenTerms={() => setIsTnCVisible(true)}
+			/>
 		</div>
 	);
 }

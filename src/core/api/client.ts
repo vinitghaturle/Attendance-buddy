@@ -3,6 +3,7 @@ import axios from "axios";
 import type { StudentDetails } from "../../types/response";
 import {
 	clearAuthSession,
+	clearAuthTokens,
 	getAuthSession,
 	setCachedAttendance,
 } from "../storage/adapter";
@@ -137,6 +138,9 @@ export async function fetchGHRCEAttendance(
 
 		const mapped = mapGHRCEAttendanceToStudentDetails(payload);
 		await setCachedAttendance(mapped);
+		// Wipe auth tokens immediately after the single fetch so no subsequent
+		// network calls can be made without re-authenticating.
+		await clearAuthTokens();
 		return mapped;
 	} catch (err: unknown) {
 		if (axios.isAxiosError(err)) {

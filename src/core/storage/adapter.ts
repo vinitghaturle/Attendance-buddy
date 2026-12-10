@@ -9,12 +9,15 @@ export interface StorageAdapter {
 	remove(key: string): Promise<void>;
 }
 
+export const TERMS_VERSION = "1.0";
+
 export const STORAGE_KEYS = {
 	AUTH_TOKEN: "authenticationtoken",
 	AUTH_PREFIX: "auth_prefix",
 	UID: "id",
 	CACHED_ATTENDANCE: "ghrce_cached_attendance_v1",
 	LAST_SYNCED_AT: "ghrce_last_synced_at_v1",
+	TERMS_ACCEPTED_VERSION: "terms_accepted_version",
 } as const;
 
 export const DEFAULT_AUTH_PREFIX = "GlobalEducation ";
@@ -127,7 +130,9 @@ export const storageAdapter: StorageAdapter = {
 	},
 };
 
-export function normalizeAuthPrefix(rawPrefix: string | null | undefined): string {
+export function normalizeAuthPrefix(
+	rawPrefix: string | null | undefined,
+): string {
 	const cleaned = cleanStorageValue(rawPrefix);
 	if (!cleaned) return DEFAULT_AUTH_PREFIX;
 	return cleaned.endsWith(" ") ? cleaned : `${cleaned} `;
@@ -181,11 +186,17 @@ export async function getAuthSession(): Promise<GHRCEAuthSession | null> {
 	};
 }
 
-export async function clearAuthSession(): Promise<void> {
+export async function clearAuthTokens(): Promise<void> {
 	await Promise.all([
 		storageAdapter.remove(STORAGE_KEYS.AUTH_TOKEN),
 		storageAdapter.remove(STORAGE_KEYS.AUTH_PREFIX),
 		storageAdapter.remove(STORAGE_KEYS.UID),
+	]);
+}
+
+export async function clearAuthSession(): Promise<void> {
+	await Promise.all([
+		clearAuthTokens(),
 		storageAdapter.remove(STORAGE_KEYS.CACHED_ATTENDANCE),
 		storageAdapter.remove(STORAGE_KEYS.LAST_SYNCED_AT),
 	]);
@@ -219,11 +230,23 @@ export async function getCachedAttendance(): Promise<{
 	}
 }
 
-export async function setCachedAttendance(data: StudentDetails): Promise<number> {
+export async function setCachedAttendance(
+	data: StudentDetails,
+): Promise<number> {
 	const now = Date.now();
 	await Promise.all([
 		storageAdapter.set(STORAGE_KEYS.CACHED_ATTENDANCE, JSON.stringify(data)),
 		storageAdapter.set(STORAGE_KEYS.LAST_SYNCED_AT, String(now)),
 	]);
 	return now;
+}
+
+export async function getAcceptedTermsVersion(): Promise<string | null> {
+	const raw = await storageAdapter.get(STORAGE_KEYS.TERMS_ACCEPTED_VERSION);
+	const cleaned = cleanStorageValue(raw).trim();
+	return cleaned || null;
+}
+
+export async function setAcceptedTermsVersion(version: string): Promise<void> {
+	await storageAdapter.set(STORAGE_KEYS.TERMS_ACCEPTED_VERSION, version);
 }
