@@ -1,3 +1,4 @@
+import { Download } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Attendance from "./components/Attendance";
 import Footer from "./components/Footer";
@@ -212,12 +213,42 @@ function App() {
 
 	return (
 		<div className="min-h-screen hazri-canvas text-[var(--hazri-ink)] flex flex-col">
-			<div className="overflow-hidden bg-[#6EC7FF] dark:bg-[#252152] border-b-[3px] border-[var(--hazri-ink)] w-full">
-				<div className="py-2 px-4 text-center text-xs sm:text-sm font-bold text-[#17153B] dark:text-[#FFF3D6]">
-					<strong>Attendance Buddy for GHRCE</strong> — Unofficial client-side
-					student tool. All data stays locally in your browser.
+			<header className="sticky top-0 z-40 bg-[#6EC7FF] dark:bg-[#252152] border-b-[3px] border-[var(--hazri-ink)] w-full">
+				<div className="max-w-7xl mx-auto py-2 px-3 sm:px-6 flex items-center justify-between gap-2">
+					<div className="flex items-center gap-2 min-w-0">
+						<img
+							src="/logo.svg"
+							alt="Attendance Buddy logo"
+							className="h-7 w-7 shrink-0 rounded-lg border-2 border-[#17153B] bg-[#FFF3D6] object-contain p-0.5"
+						/>
+						<div className="min-w-0 truncate text-xs sm:text-sm font-extrabold text-[#17153B] dark:text-[#FFF3D6]">
+							<span>Attendance Buddy for GHRCE</span>
+							<span className="hidden md:inline font-semibold opacity-85">
+								{" "}
+								— Client-side, zero-password student tool
+							</span>
+						</div>
+					</div>
+
+					{totalInstalls !== null && totalInstalls > 0 && (
+						<a
+							href="https://github.com/vinitghaturle/Attendance-buddy/releases/latest"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="Total community downloads across Chrome/Edge extension & Android"
+							className="shrink-0 inline-flex items-center gap-1.5 rounded-xl border-2 border-[#17153B] bg-[#43E0A8] px-2.5 py-1 text-[11px] sm:text-xs font-extrabold text-[#17153B] tabular-nums shadow-[2px_2px_0_#17153B] hover:bg-[#FFC93C] transition-colors"
+						>
+							<Download className="h-3.5 w-3.5 shrink-0 stroke-[2.5]" />
+							<span className="sm:hidden">
+								{totalInstalls.toLocaleString()}+
+							</span>
+							<span className="hidden sm:inline">
+								{totalInstalls.toLocaleString()}+ Downloads
+							</span>
+						</a>
+					)}
 				</div>
-			</div>
+			</header>
 			{!isKilled && !isForceUpdate && !bannerDismissed && attendanceData && (
 				<RemoteAnnouncementBanner
 					config={remoteConfig}
@@ -256,7 +287,6 @@ function App() {
 				theme={theme}
 				onToggleTheme={toggleTheme}
 				onOpenTerms={() => setIsTnCVisible(true)}
-				totalInstalls={totalInstalls}
 			/>
 		</div>
 	);

@@ -1,4 +1,4 @@
-import { Download, Github, Instagram, Linkedin, Moon, Sun } from "lucide-react";
+import { Github, Instagram, Linkedin, Moon, Sun } from "lucide-react";
 import type { Theme } from "../utils/theme";
 
 const REPO_URL = "https://github.com/vinitghaturle/Attendance-buddy";
@@ -25,15 +25,9 @@ interface FooterProps {
 	theme: Theme;
 	onToggleTheme: () => void;
 	onOpenTerms: () => void;
-	totalInstalls: number | null;
 }
 
-function Footer({
-	theme,
-	onToggleTheme,
-	onOpenTerms,
-	totalInstalls,
-}: FooterProps) {
+function Footer({ theme, onToggleTheme, onOpenTerms }: FooterProps) {
 	return (
 		<footer className="bg-[var(--hazri-surface)] border-t-[3px] border-[var(--hazri-ink)] mt-auto">
 			<div className="max-w-7xl mx-auto py-5 px-4 sm:px-6 lg:px-8 space-y-3">
@@ -95,37 +89,22 @@ function Footer({
 					</button>
 				</div>
 
-				<div className="pt-3 border-t-2 border-dashed border-[var(--hazri-ink)]/20 flex flex-wrap items-center justify-between gap-2.5">
-					<div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-						<span className="text-xs font-extrabold text-[var(--hazri-muted)]">
-							Connect:
-						</span>
-						{SOCIAL_LINKS.map(({ label, href, icon: Icon }) => (
-							<a
-								key={label}
-								href={href}
-								target="_blank"
-								rel="noopener noreferrer"
-								className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[var(--hazri-ink)] bg-[var(--hazri-surface-soft)] px-2.5 py-1 text-xs font-extrabold text-[var(--hazri-ink)] hover:bg-[#FFC93C] hover:text-[#17153B] transition-colors"
-							>
-								<Icon className="h-3.5 w-3.5 stroke-[2.5]" />
-								<span>{label}</span>
-							</a>
-						))}
-					</div>
-
-					{totalInstalls !== null && totalInstalls > 0 && (
+				<div className="pt-3 border-t-2 border-dashed border-[var(--hazri-ink)]/20 flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+					<span className="text-xs font-extrabold text-[var(--hazri-muted)]">
+						Connect:
+					</span>
+					{SOCIAL_LINKS.map(({ label, href, icon: Icon }) => (
 						<a
-							href={REPO_URL}
+							key={label}
+							href={href}
 							target="_blank"
 							rel="noopener noreferrer"
-							title="Total community downloads across Chrome/Edge extension & Android"
-							className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#17153B] bg-[#43E0A8] px-2.5 py-1 text-xs font-extrabold text-[#17153B] tabular-nums hover:bg-[#FFC93C] transition-colors"
+							className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[var(--hazri-ink)] bg-[var(--hazri-surface-soft)] px-2.5 py-1 text-xs font-extrabold text-[var(--hazri-ink)] hover:bg-[#FFC93C] hover:text-[#17153B] transition-colors"
 						>
-							<Download className="h-3.5 w-3.5 stroke-[2.5]" />
-							<span>{totalInstalls.toLocaleString()}+ Downloads</span>
+							<Icon className="h-3.5 w-3.5 stroke-[2.5]" />
+							<span>{label}</span>
 						</a>
-					)}
+					))}
 				</div>
 			</div>
 		</footer>
