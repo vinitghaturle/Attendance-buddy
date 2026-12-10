@@ -24,12 +24,44 @@
   </p>
 
   <p>
+    <a href="https://github.com/vinitghaturle/Attendance-buddy/releases/download/v1.0.0/ghrce-attendance-android-v1.0.0.apk">
+      <img src="https://img.shields.io/badge/Download%20Android%20APK-v1.0.0%20(.apk)-FF5B3A?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK" height="48" />
+    </a>
+    &nbsp;&nbsp;
+    <a href="https://github.com/vinitghaturle/Attendance-buddy/releases/download/v1.0.0/ghrce-attendance-extension-v1.0.0.zip">
+      <img src="https://img.shields.io/badge/Download%20Extension-Chrome%20%2F%20Edge%20(.zip)-43E0A8?style=for-the-badge&logo=googlechrome&logoColor=17153B" alt="Download Chrome / Edge Extension" height="48" />
+    </a>
+  </p>
+
+  <p>
+    <a href="https://vinitghaturle.github.io/Attendance-buddy/"><strong>Visit Landing Page &rarr;</strong></a>
+    &nbsp;&middot;&nbsp;
+    <a href="https://github.com/vinitghaturle/Attendance-buddy/releases/latest">All Release Assets</a>
+  </p>
+
+  <p>
     <img src="https://img.shields.io/badge/Platform-Chrome%20%7C%20Edge%20%7C%20Android-FF5B3A?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Stack-React%2019%20%C2%B7%20TypeScript%20%C2%B7%20Capacitor-C9BBFF?style=flat-square" alt="Tech Stack" />
   </p>
 </div>
 
 > **Disclaimer:** Unofficial student utility — not affiliated with, endorsed by, or maintained by **G. H. Raisoni College of Engineering (GHRCE)** or **CyberVidya**.
+
+---
+
+## How to Use
+
+### Android App (`.apk`)
+1. Tap **Download Android APK** above to save `ghrce-attendance-android-v1.0.0.apk`.
+2. Open the downloaded `.apk` and allow **Install unknown apps** if Android prompts you.
+3. Launch **Attendance Buddy**, accept the terms, and tap **Connect CyberVidya**.
+4. Sign in with your CyberVidya credentials and solve the CAPTCHA on the official portal — your attendance and 75% bunk/recovery math load automatically.
+
+### Chrome / Edge Extension (`.zip`)
+1. Click **Download Extension** above to download `ghrce-attendance-extension-v1.0.0.zip` and extract it to a folder you won't delete.
+2. Open `chrome://extensions` (or `edge://extensions`) in your browser and turn **Developer mode** ON.
+3. Click **Load unpacked** and select the extracted folder.
+4. Click the **Attendance Buddy** icon in your toolbar, tap **Connect CyberVidya**, sign in, and view your attendance.
 
 ---
 
