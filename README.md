@@ -1,74 +1,92 @@
-# Attendance Buddy for GHRCE
+<div align="center">
+  <img src="public/logo.svg" alt="Attendance Buddy for GHRCE Logo" width="96" height="96" />
+  <h1>Attendance Buddy for GHRCE</h1>
+  <p>
+    <strong>A zero-backend, privacy-first attendance tracker &amp; 75% bunk calculator for GHRCE CyberVidya</strong>
+  </p>
 
-> **Unofficial Open-Source Student Tool** — Not affiliated with or endorsed by G. H. Raisoni College of Engineering (GHRCE) or CyberVidya.
+  <p>
+    <a href="https://github.com/vinitghaturle/Attendance-buddy">
+      <img src="https://img.shields.io/badge/Source%20Code-GitHub-17153B?style=for-the-badge&logo=github&logoColor=white" alt="Source Code on GitHub" />
+    </a>
+    <a href="https://github.com/vinitghaturle">
+      <img src="https://img.shields.io/badge/Author-vinitghaturle-43E0A8?style=for-the-badge&logo=github&logoColor=17153B" alt="GitHub Profile" />
+    </a>
+    <a href="https://www.linkedin.com/in/vinit-ghaturle-g6">
+      <img src="https://img.shields.io/badge/LinkedIn-Vinit%20Ghaturle-6EC7FF?style=for-the-badge&logo=linkedin&logoColor=17153B" alt="LinkedIn" />
+    </a>
+    <a href="https://www.instagram.com/vinitghaturle">
+      <img src="https://img.shields.io/badge/Instagram-%40vinitghaturle-FFC93C?style=for-the-badge&logo=instagram&logoColor=17153B" alt="Instagram" />
+    </a>
+  </p>
 
-A purely client-side attendance viewer, 75% safe-bunk / recovery calculator, and timetable planner for GHRCE students using CyberVidya, available as both a **Manifest V3 Chrome/Edge Extension** (full-tab interface) and an **Android Capacitor App**.
+  <p>
+    <img src="https://img.shields.io/badge/Platform-Chrome%20%7C%20Edge%20%7C%20Android-FF5B3A?style=flat-square" alt="Platforms" />
+    <img src="https://img.shields.io/badge/Stack-React%2019%20%C2%B7%20TypeScript%20%C2%B7%20Capacitor-C9BBFF?style=flat-square" alt="Tech Stack" />
+  </p>
+</div>
+
+> **Disclaimer:** Unofficial student utility — not affiliated with, endorsed by, or maintained by **G. H. Raisoni College of Engineering (GHRCE)** or **CyberVidya**.
 
 ---
 
 ## Privacy & Security Architecture
 
-- **Zero Password Handling:** Never asks for or stores your roll number, username, or password. You log in and solve the CAPTCHA natively on `https://ghrce.cybervidya.net`.
-- **Zero Central Backend:** No intermediate servers, telemetry, or remote databases. All requests run directly from your browser or device to `https://ghrce.cybervidya.net`.
-- **No Background Polling:** Attendance is fetched strictly on explicit user action (opening the dashboard or clicking **Refresh**) and cached locally.
-- **Strict Host Isolation:** Extension `host_permissions` and `content_scripts.matches` are restricted strictly to `https://*.cybervidya.net/*`.
+| Principle | How It Works |
+| :--- | :--- |
+| **Zero Password Handling** | Never asks for or stores your roll number or password. You sign in and solve the CAPTCHA natively on the official GHRCE CyberVidya portal. |
+| **Zero Central Backend** | No intermediate servers, telemetry, or remote databases. All requests go directly from your device to CyberVidya. |
+| **Single-Fetch & Token Wipe** | Attendance is fetched **once** per sign-in, cached locally on your device, and your auth token is immediately wiped from storage. |
+| **Strict Host Isolation** | Extension permissions are scoped strictly to `https://*.cybervidya.net/*` (plus `https://raw.githubusercontent.com/*` for version/status checks). |
 
 ---
 
-## Features
+## Key Features
 
-- **Subject & Component Breakdown:** Displays Theory and Practical attendance alongside overall percentage meters.
-- **75% Bunk & Recovery Calculator:** Shows how many classes you can safely miss or must attend to reach your target criteria (with customizable per-subject targets).
-- **Interactive Simulation & Projections:** Toggle upcoming classes (`absent -> present -> none`), plan holidays, check today's lectures, and export your timetable (`.ics`).
-- **Dark / Light Mode:** Built with React 19, TypeScript, Vite, and Tailwind CSS.
+- **Subject & Component Breakdown:** View Theory and Practical attendance side-by-side with target cutoff indicators.
+- **75% Safe-Bunk & Recovery Math:** Instantly see how many classes you can safely skip or must attend next to stay above your target.
+- **Custom Criteria Per Subject:** Adjust the global target (`60%` / `75%` or custom slider) and override targets per course.
+- **Daywise Attendance & Checkup:** Inspect lecture-by-lecture records and today's attendance status.
+- **Dark & Light Mode:** Neo-brutalist sketchbook UI with full dark/light theme support.
 
 ---
 
 ## 1. Chrome / Edge Extension (Desktop)
 
-1. Install dependencies and build the unpacked extension:
+1. Install dependencies and build the extension bundle:
    ```sh
    npm install
    npm run build
    ```
 2. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
 3. Click **Load unpacked** and select the generated `dist/` folder.
-4. Click the **Attendance Buddy for GHRCE** toolbar icon to open the full-tab app, then click **Connect CyberVidya** to log in on `https://ghrce.cybervidya.net`.
+4. Click the **Attendance Buddy** icon in your toolbar, connect CyberVidya, sign in, and load your attendance.
 
 ---
 
 ## 2. Android App (Capacitor)
 
-1. Build the web bundle and sync the Android project:
+1. Build the web bundle and sync Android assets:
    ```sh
    npm run build
    npx cap sync android
    ```
-2. Build the debug APK (requires JDK 21 and Android SDK):
+2. Build the debug APK *(requires JDK 21 & Android SDK)*:
    ```sh
    cd android
    ./gradlew assembleDebug    # Windows: .\gradlew.bat assembleDebug
    ```
-3. Install `android/app/build/outputs/apk/debug/app-debug.apk` on your connected phone:
+3. Install `android/app/build/outputs/apk/debug/app-debug.apk` on your device:
    ```sh
    adb install -r android/app/build/outputs/apk/debug/app-debug.apk
    ```
 
 ---
 
-## Development & Tests
+## Development & Verification
 
 ```sh
 npm test        # Run attendance math unit tests
 npm run lint    # Check formatting & linting with Biome
 npm run build   # Type-check and bundle web + extension
 ```
-
----
-
-## Author & Socials
-
-- **Source Code:** [Attendance-buddy on GitHub](https://github.com/vinitghaturle/Attendance-buddy)
-- **GitHub:** [vinitghaturle](https://github.com/vinitghaturle)
-- **LinkedIn:** [Vinit Ghaturle](https://www.linkedin.com/in/vinit-ghaturle-g6)
-- **Instagram:** [@vinitghaturle](https://www.instagram.com/vinitghaturle)
