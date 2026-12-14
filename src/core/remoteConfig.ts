@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.0.1";
+export const APP_VERSION = "1.0.2";
 
 export const REMOTE_CONFIG_URL =
 	"https://raw.githubusercontent.com/vinitghaturle/Attendance-buddy/main/app-config.json";

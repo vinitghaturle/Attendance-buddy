@@ -20,17 +20,31 @@ function LoginForm({
 	isReconnect = false,
 }: LoginFormProps) {
 	const [connectingMobile, setConnectingMobile] = useState(false);
+	const [mobileLoadProgress, setMobileLoadProgress] = useState<number | null>(
+		null,
+	);
+	const [mobileError, setMobileError] = useState<string>("");
 
 	const handleOpenCyberVidya = async () => {
 		if (Capacitor.isNativePlatform()) {
 			setConnectingMobile(true);
+			setMobileLoadProgress(5);
+			setMobileError("");
 			try {
-				const session = await openCyberVidyaMobileLogin();
+				const session = await openCyberVidyaMobileLogin({
+					onProgress: (percent) => {
+						setMobileLoadProgress(Math.max(5, percent));
+					},
+					onError: (message) => {
+						setMobileError(message);
+					},
+				});
 				if (session) {
 					onRetryConnect();
 				}
 			} finally {
 				setConnectingMobile(false);
+				setMobileLoadProgress(null);
 			}
 			return;
 		}
@@ -128,9 +142,9 @@ function LoginForm({
 					</p>
 				</div>
 
-				{error && (
+				{(mobileError || error) && (
 					<div className="mb-5 p-3.5 rounded-2xl border-[3px] border-[#C23A1E] bg-[#FF5B3A]/15 text-[#C23A1E] dark:text-[#FF8B73] text-sm font-bold">
-						{error}
+						{mobileError || error}
 					</div>
 				)}
 
@@ -144,16 +158,40 @@ function LoginForm({
 						<ExternalLink className="h-5 w-5 stroke-[2.5]" />
 						<span>
 							{connectingMobile
-								? "Waiting for CyberVidya Login..."
+								? mobileLoadProgress !== null && mobileLoadProgress < 100
+									? `Loading CyberVidya... ${mobileLoadProgress}%`
+									: "Waiting for CyberVidya Login..."
 								: isReconnect
 									? "Reconnect CyberVidya"
 									: "Connect CyberVidya"}
 						</span>
 					</button>
 
+					{connectingMobile && mobileLoadProgress !== null && (
+						<div className="space-y-1.5" aria-live="polite">
+							<div className="flex items-center justify-between text-xs font-bold text-[var(--hazri-muted)]">
+								<span>
+									{mobileLoadProgress < 100
+										? "Connecting to CyberVidya..."
+										: "CyberVidya loaded — complete login"}
+								</span>
+								<span className="tabular-nums">{mobileLoadProgress}%</span>
+							</div>
+							<div className="h-3 w-full overflow-hidden rounded-full border-2 border-[var(--hazri-ink)] bg-[var(--hazri-surface-soft)]">
+								<div
+									className="h-full bg-[#43E0A8] transition-[width] duration-200 ease-out"
+									style={{ width: `${mobileLoadProgress}%` }}
+								/>
+							</div>
+						</div>
+					)}
+
 					<button
 						type="button"
-						onClick={onRetryConnect}
+						onClick={() => {
+							setMobileError("");
+							onRetryConnect();
+						}}
 						disabled={loading}
 						className="hazri-btn w-full py-3 px-5 flex items-center justify-center gap-2.5 font-extrabold text-sm sm:text-base text-[var(--hazri-ink)] bg-[var(--hazri-surface-soft)]"
 					>

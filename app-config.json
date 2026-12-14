@@ -1,8 +1,8 @@
 {
 	"killSwitch": false,
 	"killMessage": "Service temporarily paused for maintenance.",
-	"minSupportedVersion": "1.0.1",
-	"latestVersion": "1.0.1",
+	"minSupportedVersion": "1.0.2",
+	"latestVersion": "1.0.2",
 	"updateUrl": "https://github.com/vinitghaturle/Attendance-buddy/releases/latest",
 	"announcement": ""
 }
