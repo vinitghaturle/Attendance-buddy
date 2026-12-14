@@ -17,7 +17,10 @@ function copyExtensionAssets(): Plugin {
 				resolve(extDir, "manifest.json"),
 				resolve(distDir, "manifest.json"),
 			);
-			copyFileSync(resolve(extDir, "rules.json"), resolve(distDir, "rules.json"));
+			copyFileSync(
+				resolve(extDir, "rules.json"),
+				resolve(distDir, "rules.json"),
+			);
 			const iconsSrc = resolve(extDir, "icons");
 			const iconsDest = resolve(distDir, "icons");
 			if (existsSync(iconsSrc)) {
