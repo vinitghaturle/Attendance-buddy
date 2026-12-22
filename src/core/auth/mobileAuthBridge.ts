@@ -1,8 +1,20 @@
 import type { PluginListenerHandle } from "@capacitor/core";
 import { InAppBrowser } from "@capgo/capacitor-inappbrowser";
-import { GHRCE_BASE_URL } from "../api/client";
-import { clearAuthTokens, saveAuthSession } from "../storage/adapter";
-import type { GHRCEAuthSession } from "../types/attendance";
+import {
+	GHRCE_ATTENDANCE_ENDPOINT,
+	GHRCE_BASE_URL,
+	mapGHRCEAttendanceToStudentDetails,
+} from "../api/client";
+import {
+	clearAuthSession,
+	clearAuthTokens,
+	saveAuthSession,
+	setCachedAttendance,
+} from "../storage/adapter";
+import type {
+	GHRCEAttendanceResponse,
+	GHRCEAuthSession,
+} from "../types/attendance";
 
 const CLEAR_STALE_STORAGE_SCRIPT = `
 (function() {
@@ -90,7 +102,7 @@ const EXTRACT_SESSION_SCRIPT = `
     if (window.__ghrceSessionSent) return;
     try {
       var token = cleanVal(window.localStorage.getItem("authenticationtoken"))
-        .replace(/^(?:GlobalEducation|Bearer)s+/i, "")
+        .replace(/^(?:GlobalEducation|Bearer)\\s+/i, "")
         .trim();
       var uid = extractUid();
       if (!token || !uid) return;
@@ -98,13 +110,41 @@ const EXTRACT_SESSION_SCRIPT = `
       var prefix = "GlobalEducation ";
       if (window.mobileApp && typeof window.mobileApp.postMessage === "function") {
         window.__ghrceSessionSent = true;
-        window.mobileApp.postMessage({
-          detail: {
-            authenticationtoken: token,
-            auth_prefix: prefix,
-            id: uid
+        fetch("${GHRCE_ATTENDANCE_ENDPOINT}", {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            Authorization: prefix + token,
+            UID: uid,
+            Accept: "application/json, text/plain, */*"
           }
-        });
+        })
+          .then(function(res) {
+            return res.json()
+              .catch(function() { return null; })
+              .then(function(data) {
+                window.mobileApp.postMessage({
+                  detail: {
+                    authenticationtoken: token,
+                    auth_prefix: prefix,
+                    id: uid,
+                    fetchStatus: res.status,
+                    attendancePayload: res.ok ? data : null
+                  }
+                });
+              });
+          })
+          .catch(function() {
+            window.mobileApp.postMessage({
+              detail: {
+                authenticationtoken: token,
+                auth_prefix: prefix,
+                id: uid,
+                fetchStatus: 0,
+                attendancePayload: null
+              }
+            });
+          });
       }
     } catch (e) {}
   }
@@ -305,40 +345,92 @@ export async function openCyberVidyaMobileLogin(
 								authenticationtoken?: string;
 								auth_prefix?: string;
 								id?: string;
+								fetchStatus?: number;
+								attendancePayload?: GHRCEAttendanceResponse | null;
 						  }
 						| undefined;
 					const rawToken = detail?.authenticationtoken
 						? String(detail.authenticationtoken)
 						: "";
 					const rawId = detail?.id ? String(detail.id) : "";
+					const fetchStatus =
+						typeof detail?.fetchStatus === "number"
+							? detail.fetchStatus
+							: undefined;
 					console.debug("[CyberVidya Auth] WebView message received", {
 						hasToken: Boolean(rawToken),
 						tokenLength: rawToken.length,
 						authPrefix: "GlobalEducation",
 						hasUid: Boolean(rawId),
+						fetchStatus,
 					});
 					if (!rawToken || !rawId) return;
 
-					void saveAuthSession({
-						authenticationtoken: rawToken,
-						auth_prefix: detail?.auth_prefix
-							? String(detail.auth_prefix)
-							: undefined,
-						id: rawId,
-					}).then((saved) => {
+					void (async () => {
+						if (fetchStatus === 401) {
+							await clearAuthSession();
+							await finish(
+								null,
+								"Your CyberVidya session has expired (401). Please reconnect.",
+							);
+							return;
+						}
+						if (fetchStatus === 403) {
+							await clearAuthSession();
+							await finish(
+								null,
+								"CyberVidya blocked the request (403). Please try again.",
+							);
+							return;
+						}
+
+						const saved = await saveAuthSession({
+							authenticationtoken: rawToken,
+							auth_prefix: detail?.auth_prefix
+								? String(detail.auth_prefix)
+								: undefined,
+							id: rawId,
+						});
 						if (!saved) {
 							console.warn(
 								"[CyberVidya Auth] Ignored invalid or expired token from WebView; waiting for fresh post-login token",
 							);
 							return;
 						}
+
+						if (
+							fetchStatus !== undefined &&
+							fetchStatus >= 200 &&
+							fetchStatus < 300 &&
+							detail?.attendancePayload
+						) {
+							try {
+								const mapped = mapGHRCEAttendanceToStudentDetails(
+									detail.attendancePayload,
+								);
+								await setCachedAttendance(mapped);
+								await clearAuthTokens();
+								console.debug(
+									"[CyberVidya Auth] Same-origin WebView fetch succeeded; tokens cleared",
+									{ status: fetchStatus },
+								);
+								await finish(saved);
+								return;
+							} catch (err) {
+								console.warn(
+									"[CyberVidya Auth] Failed to map WebView attendance payload",
+									err,
+								);
+							}
+						}
+
 						console.debug("[CyberVidya Auth] Captured fresh session", {
 							present: true,
 							length: saved.authenticationtoken.length,
 							authPrefix: saved.auth_prefix,
 						});
-						void finish(saved);
-					});
+						await finish(saved);
+					})();
 				}),
 			);
 

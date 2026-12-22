@@ -160,3 +160,58 @@ if (document.documentElement) {
 		subtree: true,
 	});
 }
+
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+	if (
+		!message ||
+		typeof message !== "object" ||
+		message.type !== "GHRCE_FETCH_ATTENDANCE"
+	) {
+		return false;
+	}
+
+	const rawToken =
+		typeof message.token === "string"
+			? message.token
+					.trim()
+					.replace(/^(?:GlobalEducation|Bearer)\s+/i, "")
+					.trim()
+			: "";
+	const rawUid = typeof message.uid === "string" ? message.uid.trim() : "";
+
+	if (!rawToken || !rawUid) {
+		sendResponse({ ok: false, status: 401, error: "Missing token or UID" });
+		return false;
+	}
+
+	fetch(
+		"https://ghrce.cybervidya.net/api/attendance/course/component/student",
+		{
+			method: "GET",
+			credentials: "include",
+			headers: {
+				Authorization: `GlobalEducation ${rawToken}`,
+				UID: rawUid,
+				Accept: "application/json, text/plain, */*",
+			},
+		},
+	)
+		.then(async (res) => {
+			let data: unknown = null;
+			try {
+				data = await res.json();
+			} catch {
+				data = null;
+			}
+			sendResponse({ ok: res.ok, status: res.status, data });
+		})
+		.catch((err: unknown) => {
+			sendResponse({
+				ok: false,
+				status: 0,
+				error: err instanceof Error ? err.message : "Network error",
+			});
+		});
+
+	return true;
+});

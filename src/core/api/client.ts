@@ -20,9 +20,12 @@ export const GHRCE_ATTENDANCE_ENDPOINT = `${GHRCE_BASE_URL}/api/attendance/cours
 export const GHRCE_REFERER = `${GHRCE_BASE_URL}/attendance/my-attendance`;
 
 export class AuthError extends Error {
-	readonly code: "MISSING_TOKEN" | "UNAUTHORIZED";
+	readonly code: "MISSING_TOKEN" | "UNAUTHORIZED" | "FORBIDDEN";
 
-	constructor(code: "MISSING_TOKEN" | "UNAUTHORIZED", message: string) {
+	constructor(
+		code: "MISSING_TOKEN" | "UNAUTHORIZED" | "FORBIDDEN",
+		message: string,
+	) {
 		super(message);
 		this.name = "AuthError";
 		this.code = code;
@@ -95,6 +98,96 @@ export function mapGHRCEAttendanceToStudentDetails(
 	};
 }
 
+interface ExtensionTabFetchResponse {
+	ok: boolean;
+	status: number;
+	data?: GHRCEAttendanceResponse;
+	error?: string;
+}
+
+async function fetchAttendanceViaExtensionTab(
+	token: string,
+	uid: string,
+): Promise<ExtensionTabFetchResponse | null> {
+	if (
+		typeof chrome === "undefined" ||
+		typeof chrome.tabs?.query !== "function" ||
+		typeof chrome.tabs?.sendMessage !== "function"
+	) {
+		return null;
+	}
+
+	const tabs = await new Promise<chrome.tabs.Tab[]>((resolve) => {
+		chrome.tabs.query({ url: "https://*.cybervidya.net/*" }, (found) => {
+			if (chrome.runtime?.lastError) {
+				resolve([]);
+				return;
+			}
+			resolve(found ?? []);
+		});
+	});
+
+	const targetTab = tabs.find((t) => typeof t.id === "number");
+	if (targetTab?.id === undefined) {
+		return null;
+	}
+
+	const tabId = targetTab.id;
+	return new Promise<ExtensionTabFetchResponse | null>((resolve) => {
+		chrome.tabs.sendMessage(
+			tabId,
+			{ type: "GHRCE_FETCH_ATTENDANCE", token, uid },
+			(response: ExtensionTabFetchResponse | undefined) => {
+				if (chrome.runtime?.lastError || !response) {
+					resolve(null);
+					return;
+				}
+				resolve(response);
+			},
+		);
+	});
+}
+
+async function throwForHttpStatus(
+	status: number,
+	hasToken: boolean,
+	tokenLength: number,
+	hasUid: boolean,
+): Promise<never> {
+	if (status === 401) {
+		console.warn("[CyberVidya Auth] Attendance API returned 401", {
+			status,
+			hasToken,
+			tokenLength,
+			authPrefix: "GlobalEducation",
+			hasUid,
+			reason: "Server returned 401 (expired or invalid token/UID)",
+		});
+		await clearAuthSession();
+		throw new AuthError(
+			"UNAUTHORIZED",
+			"Your CyberVidya session has expired (401). Please reconnect.",
+		);
+	}
+	if (status === 403) {
+		console.warn("[CyberVidya Auth] Attendance API returned 403", {
+			status,
+			hasToken,
+			tokenLength,
+			authPrefix: "GlobalEducation",
+			hasUid,
+			reason:
+				"Server returned 403 (origin/same-origin or WAF check rejected request)",
+		});
+		await clearAuthSession();
+		throw new AuthError(
+			"FORBIDDEN",
+			"CyberVidya blocked the request (403). Keep your logged-in CyberVidya tab open and reconnect.",
+		);
+	}
+	throw new Error(`CyberVidya returned status ${status}. Please try again.`);
+}
+
 export async function fetchGHRCEAttendance(
 	sessionOverride?: GHRCEAuthSession,
 ): Promise<StudentDetails> {
@@ -160,17 +253,11 @@ export async function fetchGHRCEAttendance(
 			});
 
 			if (response.status === 401 || response.status === 403) {
-				console.warn("[CyberVidya Auth] Attendance API rejected session", {
-					status: response.status,
-					tokenPresent: Boolean(cleanToken),
-					tokenLength: cleanToken.length,
-					reason:
-						"Server returned 401/403 (stale, revoked, or malformed Authorization/UID header)",
-				});
-				await clearAuthSession();
-				throw new AuthError(
-					"UNAUTHORIZED",
-					"Your CyberVidya session has expired (401). Please reconnect.",
+				await throwForHttpStatus(
+					response.status,
+					Boolean(cleanToken),
+					cleanToken.length,
+					Boolean(cleanUid),
 				);
 			}
 
@@ -185,17 +272,43 @@ export async function fetchGHRCEAttendance(
 					? (JSON.parse(response.data) as GHRCEAttendanceResponse)
 					: (response.data as GHRCEAttendanceResponse);
 		} else {
-			const response = await axios.get<GHRCEAttendanceResponse>(
-				GHRCE_ATTENDANCE_ENDPOINT,
-				{
-					headers: buildGHRCEHeaders(session, false),
-				},
+			const tabResponse = await fetchAttendanceViaExtensionTab(
+				cleanToken,
+				cleanUid,
 			);
-			console.debug("[CyberVidya Auth] Attendance API HTTP status", {
-				platform: "web",
-				status: response.status,
-			});
-			payload = response.data;
+			if (tabResponse) {
+				console.debug("[CyberVidya Auth] Attendance API HTTP status", {
+					platform: "extension-tab",
+					status: tabResponse.status,
+				});
+				if (tabResponse.status === 401 || tabResponse.status === 403) {
+					await throwForHttpStatus(
+						tabResponse.status,
+						Boolean(cleanToken),
+						cleanToken.length,
+						Boolean(cleanUid),
+					);
+				}
+				if (!tabResponse.ok || !tabResponse.data) {
+					throw new Error(
+						tabResponse.error ||
+							`CyberVidya returned status ${tabResponse.status}. Please try again.`,
+					);
+				}
+				payload = tabResponse.data;
+			} else {
+				const response = await axios.get<GHRCEAttendanceResponse>(
+					GHRCE_ATTENDANCE_ENDPOINT,
+					{
+						headers: buildGHRCEHeaders(session, false),
+					},
+				);
+				console.debug("[CyberVidya Auth] Attendance API HTTP status", {
+					platform: "web",
+					status: response.status,
+				});
+				payload = response.data;
+			}
 		}
 
 		const mapped = mapGHRCEAttendanceToStudentDetails(payload);
@@ -211,17 +324,11 @@ export async function fetchGHRCEAttendance(
 				status: status ?? "network_error",
 			});
 			if (status === 401 || status === 403) {
-				console.warn("[CyberVidya Auth] Attendance API rejected session", {
+				await throwForHttpStatus(
 					status,
-					tokenPresent: Boolean(cleanToken),
-					tokenLength: cleanToken.length,
-					reason:
-						"Server returned 401/403 (stale, revoked, or malformed Authorization/UID header)",
-				});
-				await clearAuthSession();
-				throw new AuthError(
-					"UNAUTHORIZED",
-					"Your CyberVidya session has expired (401). Please reconnect.",
+					Boolean(cleanToken),
+					cleanToken.length,
+					Boolean(cleanUid),
 				);
 			}
 		}

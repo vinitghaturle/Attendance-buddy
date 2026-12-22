@@ -118,7 +118,7 @@ function App() {
 			if (isAuthError(err)) {
 				clearAuthCookies();
 				setAttendanceData(null);
-				setIsReconnect(err.code === "UNAUTHORIZED");
+				setIsReconnect(err.code === "UNAUTHORIZED" || err.code === "FORBIDDEN");
 				setAuthError(err.message);
 			} else {
 				const message =
