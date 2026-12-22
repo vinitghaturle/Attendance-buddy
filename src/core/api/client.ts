@@ -7,7 +7,6 @@ import {
 	clearAuthTokens,
 	getAuthSession,
 	isJwtExpired,
-	normalizeAuthPrefix,
 	setCachedAttendance,
 	stripAuthSchemePrefix,
 } from "../storage/adapter";
@@ -38,14 +37,13 @@ export function buildGHRCEHeaders(
 	session: GHRCEAuthSession,
 	includeReferer = false,
 ): Record<string, string> {
-	const prefix = normalizeAuthPrefix(session.auth_prefix);
 	const token = stripAuthSchemePrefix(
 		cleanStorageValue(session.authenticationtoken),
 	);
 	const uid = cleanStorageValue(session.id).trim();
 	const headers: Record<string, string> = {
-		Authorization: `${prefix}${token}`,
-		UID: uid,
+		Authorization: `GlobalEducation ${token}`,
+		UID: String(uid),
 		Accept: "application/json, text/plain, */*",
 	};
 	if (includeReferer) {
@@ -115,22 +113,31 @@ export async function fetchGHRCEAttendance(
 	const cleanToken = stripAuthSchemePrefix(
 		cleanStorageValue(session.authenticationtoken),
 	);
+	const cleanUid = cleanStorageValue(session.id).trim();
 	const expiredLocally = isJwtExpired(cleanToken);
 	console.debug("[CyberVidya Auth] Fetching attendance", {
 		platform: Capacitor.isNativePlatform() ? "native" : "web",
-		present: Boolean(cleanToken),
-		length: cleanToken.length,
-		authPrefix: normalizeAuthPrefix(session.auth_prefix),
-		uidPresent: Boolean(cleanStorageValue(session.id)),
+		hasToken: Boolean(cleanToken),
+		tokenLength: cleanToken.length,
+		authPrefix: "GlobalEducation",
+		hasUid: Boolean(cleanUid),
 		expiredLocally,
 	});
 
-	if (!cleanToken || expiredLocally) {
-		console.warn("[CyberVidya Auth] Token invalid or expired before request", {
-			present: Boolean(cleanToken),
-			length: cleanToken.length,
-			reason: !cleanToken ? "empty_token" : "jwt_expired_locally",
-		});
+	if (!cleanToken || !cleanUid || expiredLocally) {
+		console.warn(
+			"[CyberVidya Auth] Session incomplete or expired before request",
+			{
+				hasToken: Boolean(cleanToken),
+				authPrefix: "GlobalEducation",
+				hasUid: Boolean(cleanUid),
+				reason: !cleanToken
+					? "empty_token"
+					: !cleanUid
+						? "missing_uid"
+						: "jwt_expired_locally",
+			},
+		);
 		await clearAuthSession();
 		throw new AuthError(
 			"UNAUTHORIZED",

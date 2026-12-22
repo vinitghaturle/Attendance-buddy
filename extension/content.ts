@@ -64,9 +64,35 @@ function isExpiredJwt(token: string): boolean {
 
 let lastSyncedSignature = "";
 
+function extractUid(): string | null {
+	const directKeys = [UID_KEY, "uid", "userId", "studentId"];
+	for (const key of directKeys) {
+		const val = readCleanLocalStorage(key);
+		if (val) return val;
+	}
+	const objKeys = ["user", "userDetails", "studentDetails"];
+	for (const key of objKeys) {
+		try {
+			const raw = window.localStorage.getItem(key);
+			if (!raw) continue;
+			const parsed = JSON.parse(raw) as Record<string, unknown> | null;
+			if (parsed && typeof parsed === "object") {
+				const nested =
+					parsed.id ?? parsed.uid ?? parsed.userId ?? parsed.studentId;
+				if (nested !== undefined && nested !== null && String(nested).trim()) {
+					return String(nested).trim();
+				}
+			}
+		} catch {
+			// Ignore invalid JSON
+		}
+	}
+	return null;
+}
+
 function syncCyberVidyaSession(): void {
 	const rawToken = readCleanLocalStorage(TOKEN_KEY);
-	const rawId = readCleanLocalStorage(UID_KEY);
+	const rawId = extractUid();
 
 	if (!rawToken || !rawId) {
 		return;
@@ -77,12 +103,7 @@ function syncCyberVidyaSession(): void {
 		.replace(/^(?:GlobalEducation|Bearer)\s+/i, "")
 		.trim();
 	const id = rawId.trim();
-	const rawPrefix = readCleanLocalStorage(AUTH_PREFIX_KEY);
-	const auth_prefix = rawPrefix
-		? rawPrefix.endsWith(" ")
-			? rawPrefix
-			: `${rawPrefix} `
-		: DEFAULT_AUTH_PREFIX;
+	const auth_prefix = DEFAULT_AUTH_PREFIX;
 
 	if (!authenticationtoken || !id || isExpiredJwt(authenticationtoken)) {
 		return;
@@ -95,9 +116,10 @@ function syncCyberVidyaSession(): void {
 	lastSyncedSignature = signature;
 
 	console.debug("[CyberVidya Auth] Synced fresh extension session", {
-		present: true,
-		length: authenticationtoken.length,
-		authPrefix: auth_prefix,
+		hasToken: true,
+		tokenLength: authenticationtoken.length,
+		authPrefix: "GlobalEducation",
+		hasUid: true,
 	});
 
 	chrome.storage.local.set({

@@ -175,8 +175,13 @@ export function normalizeAuthPrefix(
 	rawPrefix: string | null | undefined,
 ): string {
 	const cleaned = cleanStorageValue(rawPrefix);
-	if (!cleaned) return DEFAULT_AUTH_PREFIX;
-	return cleaned.endsWith(" ") ? cleaned : `${cleaned} `;
+	if (!cleaned || /^bearer$/i.test(cleaned)) {
+		return DEFAULT_AUTH_PREFIX;
+	}
+	if (/^globaleducation$/i.test(cleaned)) {
+		return DEFAULT_AUTH_PREFIX;
+	}
+	return DEFAULT_AUTH_PREFIX;
 }
 
 export async function saveAuthSession(raw: {

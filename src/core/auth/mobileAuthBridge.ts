@@ -63,14 +63,39 @@ const EXTRACT_SESSION_SCRIPT = `
     return false;
   }
 
+  function extractUid() {
+    var directKeys = ["id", "uid", "userId", "studentId"];
+    for (var i = 0; i < directKeys.length; i++) {
+      var val = cleanVal(window.localStorage.getItem(directKeys[i]));
+      if (val) return val;
+    }
+    var objKeys = ["user", "userDetails", "studentDetails"];
+    for (var j = 0; j < objKeys.length; j++) {
+      try {
+        var rawObj = window.localStorage.getItem(objKeys[j]);
+        if (!rawObj) continue;
+        var parsed = JSON.parse(rawObj);
+        if (parsed && typeof parsed === "object") {
+          var nested = parsed.id || parsed.uid || parsed.userId || parsed.studentId;
+          if (nested !== undefined && nested !== null && String(nested).trim()) {
+            return String(nested).trim();
+          }
+        }
+      } catch (e) {}
+    }
+    return "";
+  }
+
   function readSession() {
     if (window.__ghrceSessionSent) return;
     try {
-      var token = cleanVal(window.localStorage.getItem("authenticationtoken"));
-      var uid = cleanVal(window.localStorage.getItem("id"));
+      var token = cleanVal(window.localStorage.getItem("authenticationtoken"))
+        .replace(/^(?:GlobalEducation|Bearer)s+/i, "")
+        .trim();
+      var uid = extractUid();
       if (!token || !uid) return;
       if (isExpiredJwt(token)) return;
-      var prefix = cleanVal(window.localStorage.getItem("auth_prefix")) || "GlobalEducation ";
+      var prefix = "GlobalEducation ";
       if (window.mobileApp && typeof window.mobileApp.postMessage === "function") {
         window.__ghrceSessionSent = true;
         window.mobileApp.postMessage({
@@ -287,9 +312,10 @@ export async function openCyberVidyaMobileLogin(
 						: "";
 					const rawId = detail?.id ? String(detail.id) : "";
 					console.debug("[CyberVidya Auth] WebView message received", {
-						present: Boolean(rawToken),
-						length: rawToken.length,
-						uidPresent: Boolean(rawId),
+						hasToken: Boolean(rawToken),
+						tokenLength: rawToken.length,
+						authPrefix: "GlobalEducation",
+						hasUid: Boolean(rawId),
 					});
 					if (!rawToken || !rawId) return;
 
