@@ -2,10 +2,14 @@ import { Capacitor, CapacitorHttp } from "@capacitor/core";
 import axios from "axios";
 import type { StudentDetails } from "../../types/response";
 import {
+	cleanStorageValue,
 	clearAuthSession,
 	clearAuthTokens,
 	getAuthSession,
+	isJwtExpired,
+	normalizeAuthPrefix,
 	setCachedAttendance,
+	stripAuthSchemePrefix,
 } from "../storage/adapter";
 import type {
 	GHRCEAttendanceResponse,
@@ -34,9 +38,14 @@ export function buildGHRCEHeaders(
 	session: GHRCEAuthSession,
 	includeReferer = false,
 ): Record<string, string> {
+	const prefix = normalizeAuthPrefix(session.auth_prefix);
+	const token = stripAuthSchemePrefix(
+		cleanStorageValue(session.authenticationtoken),
+	);
+	const uid = cleanStorageValue(session.id).trim();
 	const headers: Record<string, string> = {
-		Authorization: `${session.auth_prefix}${session.authenticationtoken}`,
-		UID: `${session.id}`,
+		Authorization: `${prefix}${token}`,
+		UID: uid,
 		Accept: "application/json, text/plain, */*",
 	};
 	if (includeReferer) {
@@ -93,9 +102,39 @@ export async function fetchGHRCEAttendance(
 ): Promise<StudentDetails> {
 	const session = sessionOverride ?? (await getAuthSession());
 	if (!session) {
+		console.debug("[CyberVidya Auth] Attendance fetch aborted: no session", {
+			present: false,
+			length: 0,
+		});
 		throw new AuthError(
 			"MISSING_TOKEN",
 			"No CyberVidya session found. Please log in on CyberVidya first.",
+		);
+	}
+
+	const cleanToken = stripAuthSchemePrefix(
+		cleanStorageValue(session.authenticationtoken),
+	);
+	const expiredLocally = isJwtExpired(cleanToken);
+	console.debug("[CyberVidya Auth] Fetching attendance", {
+		platform: Capacitor.isNativePlatform() ? "native" : "web",
+		present: Boolean(cleanToken),
+		length: cleanToken.length,
+		authPrefix: normalizeAuthPrefix(session.auth_prefix),
+		uidPresent: Boolean(cleanStorageValue(session.id)),
+		expiredLocally,
+	});
+
+	if (!cleanToken || expiredLocally) {
+		console.warn("[CyberVidya Auth] Token invalid or expired before request", {
+			present: Boolean(cleanToken),
+			length: cleanToken.length,
+			reason: !cleanToken ? "empty_token" : "jwt_expired_locally",
+		});
+		await clearAuthSession();
+		throw new AuthError(
+			"UNAUTHORIZED",
+			"Your CyberVidya session has expired (401). Please reconnect.",
 		);
 	}
 
@@ -108,7 +147,19 @@ export async function fetchGHRCEAttendance(
 				headers: buildGHRCEHeaders(session, true),
 			});
 
+			console.debug("[CyberVidya Auth] Attendance API HTTP status", {
+				platform: "native",
+				status: response.status,
+			});
+
 			if (response.status === 401 || response.status === 403) {
+				console.warn("[CyberVidya Auth] Attendance API rejected session", {
+					status: response.status,
+					tokenPresent: Boolean(cleanToken),
+					tokenLength: cleanToken.length,
+					reason:
+						"Server returned 401/403 (stale, revoked, or malformed Authorization/UID header)",
+				});
 				await clearAuthSession();
 				throw new AuthError(
 					"UNAUTHORIZED",
@@ -133,6 +184,10 @@ export async function fetchGHRCEAttendance(
 					headers: buildGHRCEHeaders(session, false),
 				},
 			);
+			console.debug("[CyberVidya Auth] Attendance API HTTP status", {
+				platform: "web",
+				status: response.status,
+			});
 			payload = response.data;
 		}
 
@@ -145,7 +200,17 @@ export async function fetchGHRCEAttendance(
 	} catch (err: unknown) {
 		if (axios.isAxiosError(err)) {
 			const status = err.response?.status;
+			console.debug("[CyberVidya Auth] Axios error response", {
+				status: status ?? "network_error",
+			});
 			if (status === 401 || status === 403) {
+				console.warn("[CyberVidya Auth] Attendance API rejected session", {
+					status,
+					tokenPresent: Boolean(cleanToken),
+					tokenLength: cleanToken.length,
+					reason:
+						"Server returned 401/403 (stale, revoked, or malformed Authorization/UID header)",
+				});
 				await clearAuthSession();
 				throw new AuthError(
 					"UNAUTHORIZED",

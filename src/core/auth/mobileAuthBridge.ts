@@ -1,18 +1,22 @@
 import type { PluginListenerHandle } from "@capacitor/core";
 import { InAppBrowser } from "@capgo/capacitor-inappbrowser";
 import { GHRCE_BASE_URL } from "../api/client";
-import { saveAuthSession } from "../storage/adapter";
+import { clearAuthTokens, saveAuthSession } from "../storage/adapter";
 import type { GHRCEAuthSession } from "../types/attendance";
 
 const CLEAR_STALE_STORAGE_SCRIPT = `
 (function() {
   try {
+    if (window.sessionStorage.getItem("__ghrce_cleared") === "1") {
+      return false;
+    }
     var hasToken = Boolean(window.localStorage.getItem("authenticationtoken"));
     var hasUid = Boolean(window.localStorage.getItem("id"));
     window.localStorage.removeItem("authenticationtoken");
     window.localStorage.removeItem("auth_prefix");
     window.localStorage.removeItem("id");
     window.sessionStorage.clear();
+    window.sessionStorage.setItem("__ghrce_cleared", "1");
     if (hasToken || hasUid) {
       window.location.reload();
       return true;
@@ -24,15 +28,51 @@ const CLEAR_STALE_STORAGE_SCRIPT = `
 
 const EXTRACT_SESSION_SCRIPT = `
 (function() {
+  function cleanVal(raw) {
+    if (!raw) return "";
+    var cur = String(raw).trim();
+    for (var i = 0; i < 2; i++) {
+      if (!cur) return "";
+      try {
+        var parsed = JSON.parse(cur);
+        if (parsed === null || parsed === undefined) return "";
+        if (typeof parsed === "string") { cur = parsed.trim(); continue; }
+        if (typeof parsed === "number") return String(parsed);
+        return "";
+      } catch (e) { break; }
+    }
+    cur = cur.replace(/^"+|"+$/g, "").trim();
+    var lower = cur.toLowerCase();
+    if (!cur || lower === "null" || lower === "undefined" || lower === "{}" || lower === "[]") {
+      return "";
+    }
+    return cur;
+  }
+
+  function isExpiredJwt(token) {
+    try {
+      var parts = token.split(".");
+      if (parts.length !== 3 || !parts[1]) return false;
+      var b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4 !== 0) b64 += "=";
+      var claims = JSON.parse(atob(b64));
+      if (typeof claims.exp === "number") {
+        return claims.exp * 1000 <= Date.now();
+      }
+    } catch (e) {}
+    return false;
+  }
+
   function readSession() {
     if (window.__ghrceSessionSent) return;
     try {
-      var token = window.localStorage.getItem("authenticationtoken");
-      var uid = window.localStorage.getItem("id");
+      var token = cleanVal(window.localStorage.getItem("authenticationtoken"));
+      var uid = cleanVal(window.localStorage.getItem("id"));
       if (!token || !uid) return;
-      var prefix = window.localStorage.getItem("auth_prefix") || "GlobalEducation ";
-      window.__ghrceSessionSent = true;
+      if (isExpiredJwt(token)) return;
+      var prefix = cleanVal(window.localStorage.getItem("auth_prefix")) || "GlobalEducation ";
       if (window.mobileApp && typeof window.mobileApp.postMessage === "function") {
+        window.__ghrceSessionSent = true;
         window.mobileApp.postMessage({
           detail: {
             authenticationtoken: token,
@@ -106,6 +146,12 @@ const DEFAULT_LOAD_TIMEOUT_MS = 120_000;
 export async function openCyberVidyaMobileLogin(
 	options?: MobileLoginOptions,
 ): Promise<GHRCEAuthSession | null> {
+	// Clear any leftover/expired tokens in native storage before launching WebView
+	await clearAuthTokens();
+	console.debug(
+		"[CyberVidya Auth] Starting mobile login flow (cleared prior tokens)",
+	);
+
 	const handles: PluginListenerHandle[] = [];
 	let settled = false;
 	let didClearStaleStorage = false;
@@ -236,15 +282,35 @@ export async function openCyberVidyaMobileLogin(
 								id?: string;
 						  }
 						| undefined;
-					if (!detail?.authenticationtoken || !detail?.id) return;
+					const rawToken = detail?.authenticationtoken
+						? String(detail.authenticationtoken)
+						: "";
+					const rawId = detail?.id ? String(detail.id) : "";
+					console.debug("[CyberVidya Auth] WebView message received", {
+						present: Boolean(rawToken),
+						length: rawToken.length,
+						uidPresent: Boolean(rawId),
+					});
+					if (!rawToken || !rawId) return;
 
 					void saveAuthSession({
-						authenticationtoken: String(detail.authenticationtoken),
-						auth_prefix: detail.auth_prefix
+						authenticationtoken: rawToken,
+						auth_prefix: detail?.auth_prefix
 							? String(detail.auth_prefix)
 							: undefined,
-						id: String(detail.id),
+						id: rawId,
 					}).then((saved) => {
+						if (!saved) {
+							console.warn(
+								"[CyberVidya Auth] Ignored invalid or expired token from WebView; waiting for fresh post-login token",
+							);
+							return;
+						}
+						console.debug("[CyberVidya Auth] Captured fresh session", {
+							present: true,
+							length: saved.authenticationtoken.length,
+							authPrefix: saved.auth_prefix,
+						});
 						void finish(saved);
 					});
 				}),

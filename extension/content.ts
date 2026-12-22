@@ -3,6 +3,8 @@ const AUTH_PREFIX_KEY = "auth_prefix";
 const UID_KEY = "id";
 const DEFAULT_AUTH_PREFIX = "GlobalEducation ";
 
+const INVALID_TOKEN_LITERALS = new Set(["null", "undefined", "{}", "[]"]);
+
 /**
  * Safely parses a JSON-stringified localStorage value (e.g. `"\"GlobalEducation \""`)
  * and falls back to stripping surrounding quotes.
@@ -11,25 +13,53 @@ function readCleanLocalStorage(key: string): string | null {
 	try {
 		const raw = window.localStorage.getItem(key);
 		if (!raw) return null;
-		const trimmed = raw.trim();
-		if (!trimmed) return null;
+		let current = raw.trim();
+		if (!current) return null;
 
-		try {
-			const parsed: unknown = JSON.parse(trimmed);
-			if (typeof parsed === "string") {
-				return parsed;
+		for (let i = 0; i < 2; i++) {
+			if (!current) return null;
+			try {
+				const parsed: unknown = JSON.parse(current);
+				if (parsed === null || parsed === undefined) {
+					return null;
+				}
+				if (typeof parsed === "string") {
+					current = parsed.trim();
+					continue;
+				}
+				if (typeof parsed === "number") {
+					return String(parsed);
+				}
+				return null;
+			} catch {
+				break;
 			}
-			if (typeof parsed === "number") {
-				return String(parsed);
-			}
-		} catch {
-			// Fallback if value is not valid JSON
 		}
 
-		return trimmed.replace(/^"|"$/g, "");
+		const stripped = current.replace(/^"+|"+$/g, "").trim();
+		if (!stripped || INVALID_TOKEN_LITERALS.has(stripped.toLowerCase())) {
+			return null;
+		}
+		return stripped;
 	} catch {
 		return null;
 	}
+}
+
+function isExpiredJwt(token: string): boolean {
+	try {
+		const parts = token.split(".");
+		if (parts.length !== 3 || !parts[1]) return false;
+		const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+		const padded = b64.padEnd(Math.ceil(b64.length / 4) * 4, "=");
+		const claims = JSON.parse(atob(padded)) as { exp?: unknown };
+		if (typeof claims.exp === "number") {
+			return claims.exp * 1000 <= Date.now();
+		}
+	} catch {
+		// Non-JWT or unreadable claims: treat as non-expired
+	}
+	return false;
 }
 
 let lastSyncedSignature = "";
@@ -42,7 +72,10 @@ function syncCyberVidyaSession(): void {
 		return;
 	}
 
-	const authenticationtoken = rawToken.trim();
+	const authenticationtoken = rawToken
+		.trim()
+		.replace(/^(?:GlobalEducation|Bearer)\s+/i, "")
+		.trim();
 	const id = rawId.trim();
 	const rawPrefix = readCleanLocalStorage(AUTH_PREFIX_KEY);
 	const auth_prefix = rawPrefix
@@ -51,7 +84,7 @@ function syncCyberVidyaSession(): void {
 			: `${rawPrefix} `
 		: DEFAULT_AUTH_PREFIX;
 
-	if (!authenticationtoken || !id) {
+	if (!authenticationtoken || !id || isExpiredJwt(authenticationtoken)) {
 		return;
 	}
 
@@ -60,6 +93,12 @@ function syncCyberVidyaSession(): void {
 		return;
 	}
 	lastSyncedSignature = signature;
+
+	console.debug("[CyberVidya Auth] Synced fresh extension session", {
+		present: true,
+		length: authenticationtoken.length,
+		authPrefix: auth_prefix,
+	});
 
 	chrome.storage.local.set({
 		[TOKEN_KEY]: authenticationtoken,

@@ -270,6 +270,9 @@ function App() {
 						<LoginForm
 							setIsTnCVisible={setIsTnCVisible}
 							onRetryConnect={() => void loadAttendanceOnce()}
+							onConnectStart={() => {
+								setAuthError("");
+							}}
 							loading={loading}
 							error={authError}
 							isReconnect={isReconnect}

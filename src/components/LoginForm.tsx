@@ -3,10 +3,13 @@ import { ExternalLink, RefreshCw, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { GHRCE_BASE_URL } from "../core/api/client";
 import { openCyberVidyaMobileLogin } from "../core/auth/mobileAuthBridge";
+import { clearAuthTokens } from "../core/storage/adapter";
+import { clearAuthCookies } from "../utils/jwt";
 
 interface LoginFormProps {
 	setIsTnCVisible: React.Dispatch<React.SetStateAction<boolean>>;
 	onRetryConnect: () => void;
+	onConnectStart?: () => void;
 	loading: boolean;
 	error: string;
 	isReconnect?: boolean;
@@ -15,6 +18,7 @@ interface LoginFormProps {
 function LoginForm({
 	setIsTnCVisible,
 	onRetryConnect,
+	onConnectStart,
 	loading,
 	error,
 	isReconnect = false,
@@ -26,10 +30,15 @@ function LoginForm({
 	const [mobileError, setMobileError] = useState<string>("");
 
 	const handleOpenCyberVidya = async () => {
+		// Clear any previous 401/auth error and leftover expired tokens before starting login
+		setMobileError("");
+		onConnectStart?.();
+		clearAuthCookies();
+		await clearAuthTokens();
+
 		if (Capacitor.isNativePlatform()) {
 			setConnectingMobile(true);
 			setMobileLoadProgress(5);
-			setMobileError("");
 			try {
 				const session = await openCyberVidyaMobileLogin({
 					onProgress: (percent) => {

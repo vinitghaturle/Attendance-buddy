@@ -1,6 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
 import type { StudentDetails } from "../../types/response";
+import { getTokenExpiry } from "../../utils/jwt";
 import type { GHRCEAuthSession } from "../types/attendance";
 
 export interface StorageAdapter {
@@ -41,26 +42,63 @@ function hasChromeStorage(): boolean {
 	);
 }
 
+const INVALID_TOKEN_LITERALS = new Set(["null", "undefined", "{}", "[]"]);
+
 /**
  * Safely strips surrounding JSON quotes if a value was stored via JSON.stringify
- * (e.g. `"\"GlobalEducation \""`).
+ * (e.g. `"\"GlobalEducation \""`), and normalizes null/undefined literals to "".
  */
 export function cleanStorageValue(raw: string | null | undefined): string {
 	if (!raw) return "";
-	const trimmed = raw.trim();
-	if (!trimmed) return "";
-	try {
-		const parsed: unknown = JSON.parse(trimmed);
-		if (typeof parsed === "string") {
-			return parsed;
+	let current = raw.trim();
+	if (!current) return "";
+
+	for (let i = 0; i < 2; i++) {
+		if (!current) return "";
+		try {
+			const parsed: unknown = JSON.parse(current);
+			if (parsed === null || parsed === undefined) {
+				return "";
+			}
+			if (typeof parsed === "string") {
+				current = parsed.trim();
+				continue;
+			}
+			if (typeof parsed === "number") {
+				return String(parsed);
+			}
+			return "";
+		} catch {
+			break;
 		}
-		if (typeof parsed === "number") {
-			return String(parsed);
-		}
-	} catch {
-		// Fall back to stripping leading/trailing quotes
 	}
-	return trimmed.replace(/^"|"$/g, "");
+
+	const stripped = current.replace(/^"+|"+$/g, "").trim();
+	if (!stripped || INVALID_TOKEN_LITERALS.has(stripped.toLowerCase())) {
+		return "";
+	}
+	return stripped;
+}
+
+/**
+ * Returns true if the token is a JWT whose `exp` claim is already in the past.
+ * Opaque (non-JWT) tokens or JWTs without an `exp` claim return false.
+ */
+export function isJwtExpired(token: string, nowMs = Date.now()): boolean {
+	const expiry = getTokenExpiry(token);
+	if (!expiry) return false;
+	return expiry.getTime() <= nowMs;
+}
+
+/**
+ * Strips any redundant auth scheme prefix (e.g. `GlobalEducation ` or `Bearer `)
+ * from a raw token value so headers never contain duplicated prefixes.
+ */
+export function stripAuthSchemePrefix(token: string): string {
+	return token
+		.trim()
+		.replace(/^(?:GlobalEducation|Bearer)\s+/i, "")
+		.trim();
 }
 
 export const storageAdapter: StorageAdapter = {
@@ -146,11 +184,13 @@ export async function saveAuthSession(raw: {
 	auth_prefix?: string | null;
 	id: string;
 }): Promise<GHRCEAuthSession | null> {
-	const authenticationtoken = cleanStorageValue(raw.authenticationtoken).trim();
+	const authenticationtoken = stripAuthSchemePrefix(
+		cleanStorageValue(raw.authenticationtoken),
+	);
 	const id = cleanStorageValue(raw.id).trim();
 	const auth_prefix = normalizeAuthPrefix(raw.auth_prefix);
 
-	if (!authenticationtoken || !id) {
+	if (!authenticationtoken || !id || isJwtExpired(authenticationtoken)) {
 		return null;
 	}
 
@@ -174,11 +214,13 @@ export async function getAuthSession(): Promise<GHRCEAuthSession | null> {
 		storageAdapter.get(STORAGE_KEYS.UID),
 	]);
 
-	const authenticationtoken = cleanStorageValue(rawToken).trim();
+	const authenticationtoken = stripAuthSchemePrefix(
+		cleanStorageValue(rawToken),
+	);
 	const id = cleanStorageValue(rawId).trim();
 	const auth_prefix = normalizeAuthPrefix(rawPrefix);
 
-	if (!authenticationtoken || !id) {
+	if (!authenticationtoken || !id || isJwtExpired(authenticationtoken)) {
 		return null;
 	}
 
