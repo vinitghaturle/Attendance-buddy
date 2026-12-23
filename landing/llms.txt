@@ -3,7 +3,7 @@
 > Free, open-source, zero-backend attendance tracker and 75% bunk/recovery calculator for G. H. Raisoni College of Engineering (GHRCE) students using CyberVidya.
 
 ## Overview
-- **Website:** https://vinitghaturle.github.io/Attendance-buddy/
+- **Website:** https://heyvinit.in/attendance/
 - **Repository:** https://github.com/vinitghaturle/Attendance-buddy
 - **Author:** Vinit Ghaturle (https://github.com/vinitghaturle)
 - **License:** MIT (unofficial student utility; not affiliated with GHRCE or CyberVidya)
